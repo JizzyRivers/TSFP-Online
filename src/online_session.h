@@ -2,7 +2,7 @@
 #define ONLINE_SESSION_H
 /* a game with another console: online_session.c is the connection and the start of levels, online_step.c the updates in step, online_screens.c the menus */
 #define NP_MAX_PEERS 1
-#include "../netplay/game/online_net.h"
+#include "online_net.h"
 #include "actors.h"
 #include "online_state.h"
 #define ONLINE_TESTS 14
@@ -48,7 +48,18 @@ typedef struct OnlineSession {
     int ready[2];
     int over;                                   /* the last round after which the other console went back to its menus, -1 = none */
     int scene, sceneSkipped;                    /* the scene that runs here, and the last one that the other player skipped; numbers from 1 */
+    unsigned char address[4];                   /* of this console, in its own network */
 } OnlineSession;
+/* how the consoles find each other: online_route.c */
+enum { ROUTE_STORE, ROUTE_OWN, ROUTE_DIRECT };  /* the public server; a server of the player's own; no server, the console that hosts is one itself: online_host.c */
+#define ONLINE_PORT 7475
+#define ONLINE_ADDRESS 40
+typedef struct OnlineRoute { int magic, kind; char own[ONLINE_ADDRESS], host[ONLINE_ADDRESS]; } OnlineRoute;    /* own: the player's server; host: the console that was joined last */
+extern OnlineRoute online_route;
+void online_routeLoad(void), online_routeSave(void);
+int  online_routeStart(int hosting);            /* 0: the address makes no sense */
+int  online_routeRead(char *text, char *name, unsigned char *ip, int *port);
+void online_hostBegin(np_config *config);       /* this console is the server of its own room */
 #define ONLINE_CHARACTERS 6
 extern unsigned char online_characters[13][ONLINE_CHARACTERS];
 extern OnlineSession online_session;
@@ -57,7 +68,7 @@ extern netplay online_netplayState;
 void online_sessionOpen(int hosting), online_sessionLeave(void), online_sessionPoll(void), online_sessionEnd(char *error);
 void online_hold(void), online_release(void);   /* while something is changed that the thread of the loading screen uses as well */
 void online_hostPick(int mission, int difficulty), online_hostStart(void), online_beginLevel(void), online_choose(int line, int ready), online_sceneTick(void), online_sayOver(void);
-int  online_ping(void);
+int  online_ping(void), online_isDirect(void);
 void online_stepLevel(int level), online_stepFinish(void);
 void online_selfTest(unsigned int *out), online_reportDiffer(void), online_reportWrite(void);
 extern OnlineDiffer online_differ[2];

@@ -70,15 +70,33 @@ Open points: both views are still computed, so it costs about as much as the spl
 
 `python build.py online --iso=online` for xemu, `--console` for a console's hard disk. The console version has its own title ID and so its own saves; `tools/extract.py` and `tools/console.py` put the game's files and the build on the console. Both versions of one build can play together, different builds cannot.
 
-`src/online_session.c` is the connection and the start of a level, `online_step.c` the exchange of controllers and checksums for each update, `online_screens.c` the menu. The netplay library and the SDK's `xnet.lib` are linked into the new section; the game's own network code is never started at the same time.
+`src/online_session.c` is the connection and the start of a level, `online_step.c` the exchange of controllers and checksums for each update, `online_screens.c` the menu. The netplay library (`netplay/`) and the SDK's `xnet.lib` are linked into the new section; the game's own network code is never started at the same time.
 
-`tools/play.py NAME SECONDS` lets two xemu copies play each other, `--real` over the public server, `--type` with the room code typed on the game's keyboard.
+### How the consoles find each other
+
+Online Co-op, Connection. The choice and the addresses are remembered. Everything is UDP, and sealed between the two consoles: a server cannot read or change it.
+
+| Choice | How it works | What the player types |
+|---|---|---|
+| xboxhomebrew.store | The public server introduces the consoles. They then talk straight to each other if their routers allow it, otherwise the server relays | the room code |
+| Own server | The same over your own server | its address once on both consoles, then the room code |
+| Direct play | No server: the console that hosts is the server of its room (`src/online_host.c`) | the host's address, then the room code |
+
+The list of players shows `direct` or `relay` beside the ping.
+
+An address is a name or a number, with `:port` if it is not 7475 (a comma does as well: it is on the first page of the keyboard).
+
+Your own server needs Node and UDP port 7475 open to both consoles: `node netplay/server/server.js`. `NETPLAY_PORT` sets another port. Each game must be allowed when `NETPLAY_TITLES` is used: this one is `45410066`.
+
+Direct play works at once in a home network or a VPN. Over the internet the host's router must forward UDP port 7475 to the console, and the other player types the host's internet address, not the one on the screen. An xemu with the usual NAT network can join, but hosts only with that port forwarded in its settings.
+
+`tools/play.py NAME SECONDS` lets two xemu copies play each other, `--real` over the public server, `--route own` or `--route direct` for the others, `--type` with the code (and address) typed on the game's keyboard.
 
 The room page lists the players with their character and ping. After the level is chosen, both choose a character from six of that time (`online_characters` in `online_session.c`; the first two are the game's own pair). `online_characters.c` adds the models that a level does not have. The choice is a line of that list, so in the next level each player gets the same line of the next list. Who skips a scene skips it for both.
 
 One update normally is one frame. A console that needs longer asks for a longer update, up to three frames, and both play it: the speed of the game stays right, at fewer pictures.
 
-Tested on a real console with xemu: the whole first level, 41,603 updates without a difference (before the characters, scenes and longer updates were added). Tested in xemu only: those, the start of every level, pause, quit, a wrong code, a lost connection.
+Tested on a real console with xemu: the whole first level, 41,603 updates without a difference (before the characters, scenes and longer updates were added). Tested in xemu only: those, the three connections, the start of every level, pause, quit, a wrong code, a lost connection.
 
 Left out for now: the screen after a level. A connection counts as lost after 10 seconds, during which the game stands still. With characters that a level does not have, little memory is left in some (1.3 MB).
 
@@ -88,3 +106,7 @@ A real console and xemu calculate differently in three ways:
 - Numbers of more than 24 bits (whole numbers, doubles) are cut off *before* a calculation by xemu's fast mode. This can only be switched off in xemu: `[perf] hard_fpu = false`, slower. **An xemu that plays with a console needs it**; `Play on PC.bat` has it, tests have `play.py --exact ab`.
 
 `"noise": true` disturbs the last bits of sines for a test. `src/online_clean.c` clears all memory at the start (`/DJUNK=n`: fills it with numbers for a test; no difference found). `src/online_report.c` compares how both consoles calculate, names what differed on the screen, and writes `online_report.txt` beside the executable on a hard disk after every level, with the differing words of the players and views.
+
+## Licences
+
+`netplay/` and `src/online_net.*` are BSD-2-Clause or CC0-1.0, as their files say; the cryptography in `netplay/game/online_netplay.cpp` is Monocypher (`netplay/MONOCYPHER-LICENCE.md`).

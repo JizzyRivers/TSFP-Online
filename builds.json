@@ -439,6 +439,8 @@
   ],
   "ours": [
    "src/online_session.c",
+   "src/online_route.c",
+   "src/online_host.c",
    "src/online_report.c",
    "src/online_step.c",
    "src/online_screens.c",
@@ -449,7 +451,7 @@
    "src/online_view.c",
    "src/online_sdk.c",
    {
-    "file": "netplay/game/online_net.c",
+    "file": "src/online_net.c",
     "net": true,
     "outside": true
    },
@@ -603,6 +605,8 @@
   ],
   "ours": [
    "src/online_session.c",
+   "src/online_route.c",
+   "src/online_host.c",
    "src/online_report.c",
    "src/online_step.c",
    "src/online_screens.c",
@@ -618,7 +622,7 @@
    "src/online_view.c",
    "src/online_sdk.c",
    {
-    "file": "netplay/game/online_net.c",
+    "file": "src/online_net.c",
     "net": true,
     "outside": true
    },
@@ -773,6 +777,8 @@
   ],
   "ours": [
    "src/online_session.c",
+   "src/online_route.c",
+   "src/online_host.c",
    "src/online_report.c",
    "src/online_step.c",
    "src/online_screens.c",
@@ -783,7 +789,7 @@
    "src/online_view.c",
    "src/online_sdk.c",
    {
-    "file": "netplay/game/online_net.c",
+    "file": "src/online_net.c",
     "net": true,
     "outside": true
    },
@@ -938,6 +944,8 @@
   ],
   "ours": [
    "src/online_session.c",
+   "src/online_route.c",
+   "src/online_host.c",
    "src/online_report.c",
    "src/online_step.c",
    "src/online_screens.c",
@@ -948,7 +956,7 @@
    "src/online_view.c",
    "src/online_sdk.c",
    {
-    "file": "netplay/game/online_net.c",
+    "file": "src/online_net.c",
     "net": true,
     "outside": true
    },
@@ -1104,6 +1112,8 @@
   ],
   "ours": [
    "src/online_session.c",
+   "src/online_route.c",
+   "src/online_host.c",
    "src/online_report.c",
    "src/online_step.c",
    "src/online_screens.c",
@@ -1114,7 +1124,7 @@
    "src/online_view.c",
    "src/online_sdk.c",
    {
-    "file": "netplay/game/online_net.c",
+    "file": "src/online_net.c",
     "net": true,
     "outside": true
    },

@@ -20,11 +20,21 @@ void sub_71730(void *item, int help);
 Menu *sub_7D090(Menu *parent, char *text, int max, float width, int *value, int flags, void *done, void *cancel);
 
 extern MenuDef off_5238D0[1];                   /* the difficulties */
-static void fillPage(Menu *menu), updatePage(Menu *menu), fillCode(Menu *menu), fillStory(Menu *menu), fillCharacters(Menu *menu);
+static void fillPage(Menu *menu), updatePage(Menu *menu), fillCode(Menu *menu), fillStory(Menu *menu), fillCharacters(Menu *menu), fillRoute(Menu *menu), fillAddress(Menu *menu);
 MenuDef online_storyPage[1] = { { fillStory, 0, 0, 0 } };
 MenuDef online_characterPage[2] = { { fillCharacters, updatePage, 0, 0 }, { fillCharacters, updatePage, 0, 0 } };
 MenuDef online_page[2] = { { fillPage, updatePage, 0, 0 }, { fillPage, updatePage, 0, 0 } };    /* the same twice: a page that is open is not filled again */
 MenuDef online_codePage[1] = { { fillCode, 0, 0, 0 } };
+MenuDef online_routePage[1] = { { fillRoute, 0, 0, 0 } };
+MenuDef online_addressPage[1] = { { fillAddress, 0, 0, 0 } };
+static char online_address[ONLINE_ADDRESS] = "";       /* what is typed: the own server, or the console to join */
+static char online_routeText[64] = "";
+static char *online_help[3] = {
+    "Room codes over the public server. Straight to the other console if the routers allow it, otherwise through the server",
+    "The same over a server that you or a friend runs. Both players need the same address",
+    "No server. The other player types in the address of the console that hosts"
+};
+static char *online_routes[3] = { "xboxhomebrew.store", "Own server", "Direct play" };
 static int online_turn = 0;
 static int online_shown = 0;                    /* what() when the page was filled */
 static int online_players = 1;                  /* dword_5236C4 before the levels for two were shown */
@@ -50,7 +60,7 @@ static int what(void)
 
 static int isOurs(int def)
 {
-    return def == (int)&online_page[0] || def == (int)&online_page[1] || def == (int)online_codePage || def == (int)&online_characterPage[0] || def == (int)&online_characterPage[1] ||
+    return def == (int)&online_page[0] || def == (int)&online_page[1] || def == (int)online_codePage || def == (int)online_routePage || def == (int)online_addressPage || def == (int)&online_characterPage[0] || def == (int)&online_characterPage[1] ||
            online_session.state != ONLINE_OFF && (def == (int)off_5238E0 || def == (int)off_5238D0);
 }
 
@@ -70,7 +80,8 @@ static void refill(void)
 }
 
 static void host(Menu *menu) { click(); online_sessionOpen(1); refill(); }
-static void join(Menu *menu) { click(); sub_79B70(ROOT, online_codePage); }
+static void join(Menu *menu) { click(); sub_79B70(ROOT, online_route.kind == ROUTE_DIRECT ? online_addressPage : online_codePage); }
+static void route(Menu *menu) { click(); sub_79B70(ROOT, online_routePage); }
 static void leave(Menu *menu) { click(); online_sessionLeave(); refill(); }
 static void again(Menu *menu) { click(); online_choose(online_session.start.choice[online_session.slot], 0); refill(); }
 static void levels(Menu *menu) { click(); online_players = dword_5236C4; dword_5236C4 = 2; sub_79B70(ROOT, off_5238E0); }
@@ -102,12 +113,81 @@ static void fillCode(Menu *menu)
     sub_75E70();
 }
 
+/* an address was typed: for the own server that is all, for direct play the code comes next */
+static void addressTyped(Menu *menu)
+{
+    char name[ONLINE_ADDRESS];
+    unsigned char ip[4];
+    int port;
+
+    if (!online_routeRead(online_address, name, ip, &port)) {
+        online_session.error = "This address is not valid.\n\nExamples:\n192.168.1.20\nmyserver.com:7475";
+        online_session.state = ONLINE_FAILED;
+        refill();
+        return;
+    }
+    if (online_route.kind == ROUTE_DIRECT)
+        strcpy(online_route.host, online_address);
+    else {
+        strcpy(online_route.own, online_address);
+        online_route.kind = ROUTE_OWN;
+    }
+    online_routeSave();
+    if (online_route.kind == ROUTE_DIRECT)
+        sub_79B70(ROOT, online_codePage);
+    else
+        refill();
+}
+
+static void fillAddress(Menu *menu)
+{
+    int direct = online_route.kind == ROUTE_DIRECT;
+
+    strcpy(online_address, direct ? online_route.host : online_route.own);
+    sub_75B70(0, direct ? "Address of the host" : "Address of the server", 0.0f, 0, 0);
+    sub_7D090(menu, online_address, ONLINE_ADDRESS - 1, 60.0f, 0, 0, addressTyped, untyped);
+    sub_75E70();
+}
+
+static void routeChosen(Menu *menu)
+{
+    click();
+    if (menu->item == ROUTE_OWN) {
+        if (online_route.kind == ROUTE_DIRECT)      /* only once the address is there */
+            online_route.kind = ROUTE_STORE;
+        sub_79B70(ROOT, online_addressPage);
+        return;
+    }
+    online_route.kind = menu->item;
+    online_routeSave();
+    refill();
+}
+
+static int routeBack(Menu *menu) { refill(); return 0; }
+
+static void fillRoute(Menu *menu)
+{
+    int i;
+
+    sub_75B70(0xA000, "Connection", 65.0f, 0, routeBack);
+    menu->unk218 = 9;
+    sub_71B10(1, 2.0f, 1, 1);
+    sub_71C50(0x32200);
+    for (i = 0; i < 3; i++) {
+        sub_79D60(online_routes[i], i, 0, 0.0f, routeChosen, 0);
+        sub_71730(sub_71630(), (int)online_help[i]);
+    }
+    sub_770E0(menu, online_route.kind);
+    sub_771D0(dword_7BB1E8);
+    sub_75E70();
+}
+
 static char *characterName(int type) { return sub_3D7B0(dword_53A3C8[type].name); }
 
 /* the list of the players: who is there, how far away, and as whom */
 static void setPlayers(void)
 {
-    char *out = online_text, ping[16];
+    char *out = online_text, ping[32];
     int i;
 
     for (i = 0; i < 2; i++) {
@@ -116,7 +196,7 @@ static void setPlayers(void)
         if (i == online_session.slot)
             strcpy(ping, "you");
         else
-            sprintf(ping, "%d ms", online_ping());
+            sprintf(ping, "%d ms, %s", online_ping(), online_isDirect() ? "direct" : "relay");
         out += sprintf(out, "%d.  %s  (%s)%s\n", i + 1, name[0] ? name : i ? "Guest" : "Host", ping, i ? "" : "  host");
         if (online_session.choosing)
             out += sprintf(out, "%s\n", online_session.ready[i] ? characterName(online_characters[online_session.start.mission][online_session.start.choice[i]]) : "is choosing a character...");
@@ -133,7 +213,9 @@ static void setText(void)
         strcpy(online_text, "Connecting...");
         break;
     case ONLINE_WAIT:
-        if (online_session.hosting)
+        if (online_session.hosting && online_route.kind == ROUTE_DIRECT)
+            sprintf(online_text, "The address of this console is\n%d.%d.%d.%d\n\nThe room code is\n%s", online_session.address[0], online_session.address[1], online_session.address[2], online_session.address[3], online_session.code);
+        else if (online_session.hosting)
             sprintf(online_text, "Your room code is\n\n%s\n\nThe other player chooses JOIN A GAME and types it in.", online_session.code);
         else
             strcpy(online_text, "Found the room.\nWaiting for the host...");
@@ -163,6 +245,9 @@ static void fillPage(Menu *menu)
         sub_71730(sub_71630(), (int)"Open a room and get a code for the other player");
         sub_79D60("Join a game", 1, 0, 0.0f, join, 0);
         sub_71730(sub_71630(), (int)"Type in the code of the other player's room");
+        sprintf(online_routeText, "Connection: %s", online_routes[online_route.kind]);
+        sub_79D60(online_routeText, 2, 0, 0.0f, route, 0);
+        sub_71730(sub_71630(), (int)"How the two consoles find each other");
     } else {
         setText();
         sub_79D60(online_text, -1, 0x32C04, 0.0f, 0, 0);
@@ -259,7 +344,7 @@ static void updatePage(Menu *menu)
 }
 
 static void story(Menu *menu) { click(); sub_79B70(ROOT, off_5238E0); }
-static void online(Menu *menu) { click(); online_players = dword_5236C4; refill(); }
+static void online(Menu *menu) { click(); online_routeLoad(); online_players = dword_5236C4; refill(); }
 static int storyBack(Menu *menu) { sub_7A7A0(menu); return 0; }
 
 static void fillStory(Menu *menu)

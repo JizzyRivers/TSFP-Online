@@ -5,6 +5,7 @@ usage: play.py NAME SECONDS [--real] [--script] [--log] [--shots] [--level N] [-
   --soak S  watch the first scene for S seconds and touch nothing  --mission N  the level, without the list  --characters 0,1  lines of the list of characters  --scenes S  the first scene is skipped after S seconds  --load S  how long a level may load
   --finish N the level is won after N updates
   --discs A,B --builds A,B   the discs in out/ of the two and the builds that are on them
+  --route store|own|direct   how they find each other: own = a server at another port, direct = none (a needs exact_direct.toml, which forwards the port)
   --exact a|b|ab   that copy calculates as a real console does (hard_fpu = false: slower)
   --then     after SECONDS of play, for both: pressa:BUTTONS, pressb:BUTTONS, wait:N, shot, status, skip:SECONDS (the next scene), level:UPDATES, cutb (switches the second one off), poke (makes the games differ), report"""
 import json, os, struct, subprocess, sys, time
@@ -15,7 +16,7 @@ t0 = time.time(); now = lambda: round(time.time() - t0, 1)
 def say(*a): print(now(), *a, flush=True)
 class Machine:
     def __init__(s, tag, n, iso):
-        s.tag, s.port = tag, 12400 + (n or 1); s.S = json.load(open(os.path.join(HERE, "out", opt("--builds", "online,online").split(",")[tag == "b"], "symbols.json"))); s.x = subprocess.Popen(["D:/xemu/xemu.exe", "-dvd_path", os.path.join(HERE, "out", iso + ".iso"), "-config_path", os.path.join(HERE, "private", "xemu" + str(n or ""), "exact.toml" if tag in opt("--exact", "") else "xemu.toml"), "-gdb", f"tcp:127.0.0.1:{s.port}"], cwd="D:/xemu", stdout=open(os.path.join(HERE, "out", "logs", f"xemu-{tag}.txt"), "w"), stderr=subprocess.STDOUT)
+        s.tag, s.port = tag, 12400 + (n or 1); s.S = json.load(open(os.path.join(HERE, "out", opt("--builds", "online,online").split(",")[tag == "b"], "symbols.json"))); s.x = subprocess.Popen(["D:/xemu/xemu.exe", "-dvd_path", os.path.join(HERE, "out", iso + ".iso"), "-config_path", os.path.join(HERE, "private", "xemu" + str(n or ""), ("exact_direct.toml" if tag == "a" and opt("--route", "store") == "direct" else "exact.toml") if tag in opt("--exact", "") else "xemu.toml"), "-gdb", f"tcp:127.0.0.1:{s.port}"], cwd="D:/xemu", stdout=open(os.path.join(HERE, "out", "logs", f"xemu-{tag}.txt"), "w"), stderr=subprocess.STDOUT)
     def read(s, at, n):
         g = Gdb(s.port)
         try: return b"".join(g.read(at + i, min(2048, n - i)) or b"" for i in range(0, n, 2048))
@@ -50,6 +51,19 @@ def scene(m): return m.ints("online_session", 2, CHOOSING + 16)[0]
 def skip(after, most=40):                                                   # a skips it, and with that for both
     if not until("a scene runs on both", lambda: all(scene(m) > 0 and m.read(0x70E164, 4) != b"\0\0\0\0" for m in both), most): return
     time.sleep(3 + after); [m.shot() for m in both]; a.press(0x80); until("it was skipped on both", lambda: all(scene(m) <= 0 for m in both), 10)
+ROWS = "1234567890", "abcdefghij", "klmnopqrst", "uvwxyz,."
+at = [0, -1]
+def go(m, r, c, fresh=False):                                               # on the keyboard of the game; -1 is the column with Done
+    if fresh: at[:] = [0, -1]
+    def side():
+        while at[1] != c: m.press(2 if c > at[1] else 1); at[1] += 1 if c > at[1] else -1; time.sleep(0.22)
+    if at[0] < 3: side()                                                    # the last row has gaps
+    while at[0] != r: m.press(8 if r > at[0] else 4); at[0] += 1 if r > at[0] else -1; time.sleep(0.22)
+    side()
+def typing(m, text):
+    at[:] = [0, -1]
+    for k in text: r = next(i for i, q in enumerate(ROWS) if k in q); go(m, r, ROWS[r].index(k)); m.press(0x80); time.sleep(0.22)
+    m.shot(); go(m, 0, -1); m.press(0x80)
 def main():
     if not until("both are in the menus", lambda: all(ready(m) for m in both), 40): return
     time.sleep(max(8, 8 + (now() - 14)))                                    # a slow start: the title takes longer as well
@@ -58,24 +72,24 @@ def main():
     for wait, key in ((0, 0x80), (3, 8), (1, 0x80), (4, 0x80), (1.5, 8), (0.6, 0x80)):              # past the title and the profile; Story, Online Co-op
         time.sleep(wait); [m.press(key) for m in both]
     time.sleep(1.5); [m.shot() for m in both]
-    if "--menus" in A: return
+    if "--route" in A:                                                      # the choice itself is tested by hand (--menus --then)
+        k = ["store", "own", "direct"].index(opt("--route", "")); where = b"10.0.2.2:7477" if k == 1 else b"10.0.2.2"
+        for m in both: m.write(m.S["online_route"] + 4, struct.pack("<I40s40s", k, where, where))
+    if "--menus" in A: actions(); return
     a.write(a.S["online_replay"] + 0x14, struct.pack("<I", 1))
     if not until("the room is open", lambda: a.state()[0] == 3, 15): return
     code = a.read(a.S["online_session"] + 0x30, 16); say("code", code.split(b"\0")[0].decode()); time.sleep(1); a.shot()
-    if "--type" in A:                                                       # a wrong code first, then the right one on the keyboard of the game
-        b.write(b.S["online_session"] + 0x40, b"2222-2222-2222\0\0"); b.write(b.S["online_replay"] + 0x14, struct.pack("<I", 2)); until("the wrong code is refused", lambda: b.state()[0] == 6, 20); time.sleep(0.5); b.shot(); say(b.text("online_text"))
-        b.press(0x80); time.sleep(1); b.press(8); time.sleep(0.5); b.press(0x80); time.sleep(1.5); rows = "1234567890", "abcdefghij", "klmnopqrst", "uvwxyz"; y, x = 0, -1
-        def go(r, c):
-            nonlocal y, x
-            def side():
-                nonlocal x
-                while x != c: b.press(2 if c > x else 1); x += 1 if c > x else -1; time.sleep(0.22)
-            if y < 3: side()                                                # the last row has gaps
-            while y != r: b.press(8 if r > y else 4); y += 1 if r > y else -1; time.sleep(0.22)
-            side()
-        for k in code.split(b"\0")[0].decode().replace("-", "").lower():
-            r = next(i for i, q in enumerate(rows) if k in q); go(r, rows[r].index(k)); b.press(0x80); time.sleep(0.22)
-        b.shot(); go(0, -1); b.press(0x80)
+    if "--type" in A:                                                       # a wrong code first, then the right one; for direct play the address before each
+        direct = opt("--route", "store") == "direct"; time.sleep(1); b.press(8); time.sleep(0.5)
+        if direct: b.write(b.S["online_route"] + 48, b"\0" * 40)
+        for typed in ("2222-2222-2222", code.split(b"\0")[0].decode()):
+            b.press(0x80); time.sleep(1.5)
+            if direct:
+                if typed[0:9] == "2222-2222": typing(b, "10.0.2.2")
+                else: b.shot(); go(b, 0, -1, True); b.press(0x80)          # it is still there
+                time.sleep(1.5)
+            typing(b, typed.replace("-", "").lower())
+            if typed[0:9] == "2222-2222": until("the wrong code is refused", lambda: b.state()[0] == 6, 20); time.sleep(0.5); b.shot(); say(b.text("online_text")); b.press(0x80); time.sleep(1); b.press(8); time.sleep(0.5)
     else: b.write(b.S["online_session"] + 0x40, code); b.write(b.S["online_replay"] + 0x14, struct.pack("<I", 2))
     if not until("both are connected", lambda: a.state()[0] == b.state()[0] == 4, 15): return
     time.sleep(1.5); [m.shot() for m in both]
@@ -99,6 +113,8 @@ def main():
             m.shot(); g = Gdb(m.port); v = struct.unpack("<10I", bytes.fromhex(g.cmd(b"g").decode())[:40]); g.close(); calls(m, v[4], v[8])
         return
     for k in range(4 if "--shots" in A else 1): time.sleep(secs / (4 if "--shots" in A else 1)); [m.shot() for m in both]; say("updates", *[m.ints("online_replay", 9)[8] for m in both])
+    actions()
+def actions():
     for act in opt("--then", "").split():
         k, _, r = act.partition(":")
         if k == "wait": time.sleep(float(r))
@@ -111,6 +127,8 @@ def main():
         elif k == "poke": b.write(0x4E7950, b"\x01\x02\x03\x04"); say("the second game's random numbers were changed")
         elif k == "skip": skip(float(r or 2))
         elif k == "level": until("both are in the next level", lambda: all(m.ints("online_replay", 9)[8] > int(r) for m in both), 60)
+        elif k == "route":
+            for m in both: say(m.tag, "connection", struct.unpack("<I40s40s", m.read(m.S["online_route"] + 4, 84)))
         elif k == "trace":
             for m in both:
                 n = m.ints("online_traced", 1)[0]; say(m.tag, "level changes:", n); d = m.read(m.S["online_trace"], 24 * 32)
@@ -138,7 +156,8 @@ def report():
         if s[10] and m is a and "--log" in A: seen()
         elif s[10] and m is a: print(a.read(a.S["online_reportText"], 8192).split(b"\0")[0].decode()[-2600:])
 gone = []
-server = None if "--real" in A else subprocess.Popen(["node", os.path.join(HERE, "netplay/server/server.js")], env=dict(os.environ, NETPLAY_HOST="127.0.0.1"))
+PORT = "7477" if opt("--route", "store") == "own" else "7475"
+server = None if "--real" in A or opt("--route", "store") == "direct" else subprocess.Popen(["node", os.path.join(HERE, "netplay/server/server.js")], env=dict(os.environ, NETPLAY_HOST="127.0.0.1", NETPLAY_PORT=PORT))
 a, b = both = [Machine("a", int(opt("--a", 3)), opt("--discs", "online3c,online3").split(",")[0]), Machine("b", 2, opt("--discs", "online3c,online3").split(",")[1])]
 try:
     main()

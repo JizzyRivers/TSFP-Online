@@ -46,7 +46,6 @@ unsigned char online_characters[13][ONLINE_CHARACTERS] = {
 };
 OnlineSession online_session = { ONLINE_OFF };
 netplay online_netplayState = { 0 };
-struct { char name[32]; int port; unsigned char address[4]; } online_server = { "play.xboxhomebrew.store", 7475, { 185, 118, 133, 148 } };
 static struct { int players, cheats, aspectX, aspectY; float aspect; } online_before = { 1, 0, 4, 3, 1.0f };
 static volatile int online_held = 0;
 
@@ -108,7 +107,10 @@ void online_sessionOpen(int hosting)
     online_session.hosting = hosting;
     online_session.over = -1;
     online_session.state = ONLINE_NETWORK;
-    online_net_start(online_server.name, (unsigned short)online_server.port, online_server.address);
+    if (!online_routeStart(hosting)) {
+        online_session.error = "This address is not valid.";
+        online_session.state = ONLINE_FAILED;
+    }
 }
 
 static char *errorText(int error)
@@ -121,7 +123,7 @@ static char *errorText(int error)
     case NP_ERROR_FULL:       return "Somebody is already playing in this room.";
     case NP_ERROR_BUSY:
     case NP_ERROR_ROOM_TAKEN: return "The server is busy. Please try again.";
-    case NP_ERROR_NO_SERVER:  return "The server does not answer.";
+    case NP_ERROR_NO_SERVER:  return online_route.kind == ROUTE_DIRECT ? "The other console does not answer. Check its address." : "The server does not answer.";
     }
     return "The connection was lost.";
 }
@@ -142,6 +144,9 @@ static void enter(void)
     config.title = 0x45410066;
     config.build = online_build;
     config.players = 2;
+    if (online_route.kind == ROUTE_DIRECT && online_session.hosting)
+        online_hostBegin(&config);
+    memcpy(online_session.address, config.local.ip, 4);
     begun = online_session.hosting ? online_np_host(&online_netplayState, &config, work, online_session.code)
                                    : online_np_join(&online_netplayState, &config, work, online_session.typed);
     online_kernel_171(work);
@@ -179,6 +184,7 @@ static void sendNumber(int type, int value)
     online_release();
 }
 
+int online_isDirect(void) { return online_route.kind == ROUTE_DIRECT || online_np_is_direct(&online_netplayState, online_session.peer); }
 int online_ping(void) { return online_np_rtt(&online_netplayState, online_session.peer); }
 
 /* the other console is in its menus after an earlier round than the one that runs here: it will never come */
@@ -239,7 +245,8 @@ void online_sessionPoll(void)
             enter();
         else if (state != ONLINE_NET_STARTING)
             online_sessionEnd(state == ONLINE_NET_NO_CABLE ? "No network cable is connected." :
-                              state == ONLINE_NET_NO_ADDRESS ? "The console got no address from the router." : "The network could not be started.");
+                              state == ONLINE_NET_NO_ADDRESS ? "The console got no address from the router." :
+                              state == ONLINE_NET_NO_NAME ? "The server was not found. Check its address." : "The network could not be started.");
         online_release();
         return;
     }
