@@ -10,7 +10,8 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 ## what works
 
-- whole first level played on a real xbox with an xemu as player 2. 41,603 updates, not one difference
+- whole first level played on a real xbox with an xemu on the other end. 41,603 updates, not one difference
+- the newer build on the real xbox too: joined with a room code off the public relay, went direct at 20 ms, 9,242 updates with explosions n an added character, not one difference, n it stayed at normal speed
 - host / join with a room code, player list, ping, says if ur direct or on a relay
 - 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
 - cutscenes play on both, one person skips it n it skips for both
@@ -19,7 +20,8 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 ## what dont, or aint proven yet
 
-- everything after that first level on a **real** xbox. same for the cutscenes, the characters, the bigger steps n the 3 connections. all of it works xemu to xemu, the console test is next
+- goin from level 1 into level 2 on a **real** xbox. it used to freeze there, the fix works xemu to xemu, the console test is next
+- own server n direct play on a real xbox, same story
 - other levels all start n run in sync for the first few seconds, nobody played em thru
 - the results screen after a level gets skipped
 - somebody drops out, the game sits there for 10 seconds before it gives up

@@ -94,7 +94,7 @@ The room page lists the players with their character and ping. After the level i
 
 One update normally is one frame. A console that needs longer asks for a longer update, up to three frames, and both play it: the speed of the game stays right, at fewer pictures.
 
-Tested on a real console with xemu: the whole first level, 41,603 updates without a difference (before the characters, scenes and longer updates were added). Tested in xemu only: those, the three connections, the start of every level, pause, quit, a wrong code, a lost connection.
+Tested on a real console with xemu: the whole first level, 41,603 updates without a difference (before the characters, scenes and longer updates were added); with those, 9,242 updates without a difference, 397 of them longer ones (2 or 3 frames), about 59 frames of game time a second, connected directly at 20 ms after meeting over the public server. Tested in xemu only: those, the three connections, the start of every level, pause, quit, a wrong code, a lost connection.
 
 Left out for now: the screen after a level. A connection counts as lost after 10 seconds, during which the game stands still. With characters that a level does not have, little memory is left in some (1.3 MB).
 
