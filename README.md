@@ -79,4 +79,5 @@ the netplay itself is its own repo, [xboxgames-online](https://github.com/JizzyR
 ## licence stuff
 
 - `netplay/` is bsd 2 clause or cc0
+- the decomp is mit for their own work, that dont cover the game itself. who made what is in [NOTICE.md](NOTICE.md)
 - dont post xbes or isos built with this, theyre full of the games code. share the source, everybody brings their own disc
