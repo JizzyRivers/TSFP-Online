@@ -1,0 +1,21 @@
+--- a/src/a/tex.c
++++ b/src/a/tex.c
+@@ -1101,2 +1101,4 @@
+ 
++int online_viewHidden(void);
++void online_viewClip(int *rect);
+ void __stdcall D3DDevice_SetScissors(int count, int exclusive, int *rects);
+@@ -1141,2 +1143,3 @@
+ unk_55FA00.unkE0 = top;
++        online_viewClip((int *)&rect);
+         D3DDevice_SetScissors(1, 0, (int *)&rect);
+@@ -1155,2 +1158,4 @@
+     ClipRect rect;
++    if (online_viewHidden())
++        return;
+     right += 5;
+@@ -1202,2 +1207,4 @@
+     sub_22FF0();
++    if (online_viewHidden())
++        return;
+     D3DDevice_Clear(1, (int *)&rect, 3, 0, 1.0f, 0);

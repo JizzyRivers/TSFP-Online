@@ -1,0 +1,9 @@
+--- a/src/a/mem.c
++++ b/src/a/mem.c
+@@ -29,4 +29,6 @@
+ 
++void online_cleanMemory(int base, int size);
+ void memInit(int base, int size)
+ {
++    online_cleanMemory(base, size);
+     g_memBase = base;

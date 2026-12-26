@@ -1,0 +1,54 @@
+--- a/src/b/music.c
++++ b/src/b/music.c
+@@ -60,2 +60,5 @@
+ extern int dword_4CAA00;
++int online_soundStart(int sound, int handle, float pitch, int failed), online_soundPlaying(int handle, int real), online_soundHeard(int handle, int real);
++int online_musicPlaying(int real);
++void online_soundStop(int handle), online_soundPitch(int handle, float pitch), online_musicStart(int track, int loop);
+ extern int dword_6B9938[100], dword_6D5EAC;     /* sounds started in this tick */
+@@ -181,2 +184,3 @@
+ 
++    online_soundStop(handle);
+     if (handle & 0x20000000) {
+@@ -194,3 +198,3 @@
+ 
+-void sub_454B0(int handle, float pitch) { sub_274A0(handle, pitch); }
++void sub_454B0(int handle, float pitch) { online_soundPitch(handle, pitch); sub_274A0(handle, pitch); }
+ 
+@@ -220,3 +224,3 @@
+     }
+-    return sub_28000(handle);
++    return online_soundHeard(handle, sub_28000(handle));
+ }
+@@ -235,3 +239,3 @@
+     }
+-    return sub_27BB0(handle);
++    return online_soundPlaying(handle, sub_27BB0(handle));
+ }
+@@ -327,2 +331,3 @@
+     int handle;
++    float pitch;
+ 
+@@ -339,3 +344,4 @@
+         return -3;
+-    if (sub_28240(request, handle))
++    pitch = request->unk14;
++    if (online_soundStart(request->id, handle, pitch, sub_28240(request, handle)))
+         return -1;
+@@ -398,4 +404,6 @@
+         musicPlay(track, a);
++        online_musicStart(track, a);
+     } else {
+         musicStop();
++        online_musicStart(-1, 0);
+     }
+@@ -404,3 +412,3 @@
+ 
+-void sub_45A40(void) { musicStop(); }
++void sub_45A40(void) { musicStop(); online_musicStart(-1, 0); }
+ 
+@@ -413,3 +421,3 @@
+ 
+-int sub_45AA0(void) { return musicIsPlaying(); }
++int sub_45AA0(void) { return online_musicPlaying(musicIsPlaying()); }
+ 

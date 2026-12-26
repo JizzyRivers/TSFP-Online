@@ -1,0 +1,10 @@
+--- a/src/l/setupMenu.c
++++ b/src/l/setupMenu.c
+@@ -4300,4 +4300,7 @@
+ 
++int online_levelChosen(int difficulty);
+ void sub_2CAD20(Menu *menu)
+ {
++    if (online_levelChosen(menu->item))
++        return;
+     frontVars.unk108 = 0.0f;

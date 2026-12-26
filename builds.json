@@ -1,0 +1,1136 @@
+{
+ "step1": {},
+ "step2": {
+  "take": [
+   {
+    "file": "src/b/pad.c",
+    "functions": [
+     "sub_438B0"
+    ]
+   }
+  ]
+ },
+ "step3": {
+  "take": [
+   {
+    "file": "src/l/attract.c",
+    "patch": "patches/main_menu_items.patch",
+    "functions": [
+     "sub_2D0BE0"
+    ]
+   },
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/main_menu_choice.patch",
+    "functions": [
+     "sub_2D0A60"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_menu.c"
+  ]
+ },
+ "step3test": {
+  "take": [
+   {
+    "file": "src/l/attract.c",
+    "patch": "patches/main_menu_items.patch",
+    "functions": [
+     "sub_2D0BE0"
+    ]
+   },
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/main_menu_choice.patch",
+    "functions": [
+     "sub_2D0A60"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/test_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_menu.c",
+   "src/online_testpad.c"
+  ]
+ },
+ "basetest": {
+  "take": [
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/test_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_testpad.c"
+  ]
+ },
+ "replay": {
+  "take": [
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/test_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/test_level.patch",
+    "functions": [
+     "sub_670C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/a/file.c",
+    "patch": "patches/test_disc.patch",
+    "functions": [
+     "streamUpdate"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_replay.c",
+   "src/online_state.c",
+   "src/online_sound.c"
+  ]
+ },
+ "view": {
+  "take": [
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/test_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/test_level.patch",
+    "functions": [
+     "sub_670C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/a/file.c",
+    "patch": "patches/test_disc.patch",
+    "functions": [
+     "streamUpdate"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_replay.c",
+   "src/online_state.c",
+   "src/online_sound.c",
+   "src/online_view.c"
+  ]
+ },
+ "early": {
+  "take": [
+   {
+    "file": "src/l/attract.c",
+    "patch": "patches/main_menu_items.patch",
+    "functions": [
+     "sub_2D0BE0"
+    ]
+   },
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/main_menu_choice.patch",
+    "functions": [
+     "sub_2D0A60"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/test_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_early.c",
+   "src/online_view.c"
+  ]
+ },
+ "online": {
+  "take": [
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/online_front.patch",
+    "functions": [
+     "sub_2D0A60",
+     "sub_2D6E10"
+    ]
+   },
+   {
+    "file": "src/l/setupMenu.c",
+    "patch": "patches/online_chosen.patch",
+    "functions": [
+     "sub_2CAD20"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/online_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/online_game.patch",
+    "functions": [
+     "sub_670C0",
+     "sub_65940"
+    ]
+   },
+   {
+    "file": "src/e/loadbar.c",
+    "patch": "patches/online_loading.patch",
+    "functions": [
+     "sub_156890"
+    ]
+   },
+   {
+    "file": "src/b/small.c",
+    "patch": "patches/online_settings.patch",
+    "functions": [
+     "sub_69620"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   },
+   {
+    "file": "src/a/mem.c",
+    "patch": "patches/online_memory.patch",
+    "functions": [
+     "memInit"
+    ]
+   },
+   {
+    "file": "src/j/kind1b2.c",
+    "patch": "patches/online_models.patch",
+    "functions": [
+     "sub_242BA0"
+    ]
+   },
+   {
+    "file": "src/e/chrstate.c",
+    "patch": "patches/online_preload.patch",
+    "functions": [
+     "sub_158BC0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_session.c",
+   "src/online_report.c",
+   "src/online_step.c",
+   "src/online_screens.c",
+   "src/online_state.c",
+   "src/online_characters.c",
+   "src/online_clean.c",
+   "src/online_sound.c",
+   "src/online_view.c",
+   "src/online_sdk.c",
+   {
+    "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_netplay.cpp",
+    "flags": [
+     "/TP",
+     "/DNP_MAX_PEERS=1"
+    ],
+    "outside": true
+   }
+  ],
+  "libs": [
+   "xnet.lib"
+  ],
+  "steady": "all"
+ },
+ "t1": {
+  "take": [
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/online_front.patch",
+    "functions": [
+     "sub_2D0A60",
+     "sub_2D6E10"
+    ]
+   },
+   {
+    "file": "src/l/setupMenu.c",
+    "patch": "patches/online_chosen.patch",
+    "functions": [
+     "sub_2CAD20"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/online_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/online_game.patch",
+    "functions": [
+     "sub_670C0",
+     "sub_65940"
+    ]
+   },
+   {
+    "file": "src/e/loadbar.c",
+    "patch": "patches/online_loading.patch",
+    "functions": [
+     "sub_156890"
+    ]
+   },
+   {
+    "file": "src/b/small.c",
+    "patch": "patches/online_settings.patch",
+    "functions": [
+     "sub_69620"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   },
+   {
+    "file": "src/a/mem.c",
+    "patch": "patches/online_memory.patch",
+    "functions": [
+     "memInit"
+    ]
+   },
+   {
+    "file": "src/j/kind1b2.c",
+    "patch": "patches/online_models.patch",
+    "functions": [
+     "sub_242BA0"
+    ]
+   },
+   {
+    "file": "src/e/chrstate.c",
+    "patch": "patches/online_preload.patch",
+    "functions": [
+     "sub_158BC0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_session.c",
+   "src/online_report.c",
+   "src/online_step.c",
+   "src/online_screens.c",
+   "src/online_state.c",
+   "src/online_characters.c",
+   {
+    "file": "src/online_clean.c",
+    "flags": [
+     "/DJUNK=77"
+    ]
+   },
+   "src/online_sound.c",
+   "src/online_view.c",
+   "src/online_sdk.c",
+   {
+    "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_netplay.cpp",
+    "flags": [
+     "/TP",
+     "/DNP_MAX_PEERS=1"
+    ],
+    "outside": true
+   }
+  ],
+  "libs": [
+   "xnet.lib"
+  ],
+  "steady": true,
+  "test": true
+ },
+ "t2": {
+  "take": [
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/online_front.patch",
+    "functions": [
+     "sub_2D0A60",
+     "sub_2D6E10"
+    ]
+   },
+   {
+    "file": "src/l/setupMenu.c",
+    "patch": "patches/online_chosen.patch",
+    "functions": [
+     "sub_2CAD20"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/online_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/online_game.patch",
+    "functions": [
+     "sub_670C0",
+     "sub_65940"
+    ]
+   },
+   {
+    "file": "src/e/loadbar.c",
+    "patch": "patches/online_loading.patch",
+    "functions": [
+     "sub_156890"
+    ]
+   },
+   {
+    "file": "src/b/small.c",
+    "patch": "patches/online_settings.patch",
+    "functions": [
+     "sub_69620"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   },
+   {
+    "file": "src/a/mem.c",
+    "patch": "patches/online_memory.patch",
+    "functions": [
+     "memInit"
+    ]
+   },
+   {
+    "file": "src/j/kind1b2.c",
+    "patch": "patches/online_models.patch",
+    "functions": [
+     "sub_242BA0"
+    ]
+   },
+   {
+    "file": "src/e/chrstate.c",
+    "patch": "patches/online_preload.patch",
+    "functions": [
+     "sub_158BC0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_session.c",
+   "src/online_report.c",
+   "src/online_step.c",
+   "src/online_screens.c",
+   "src/online_state.c",
+   "src/online_characters.c",
+   "src/online_clean.c",
+   "src/online_sound.c",
+   "src/online_view.c",
+   "src/online_sdk.c",
+   {
+    "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_netplay.cpp",
+    "flags": [
+     "/TP",
+     "/DNP_MAX_PEERS=1"
+    ],
+    "outside": true
+   }
+  ],
+  "libs": [
+   "xnet.lib"
+  ],
+  "steady": true,
+  "test": true
+ },
+ "t3": {
+  "take": [
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/online_front.patch",
+    "functions": [
+     "sub_2D0A60",
+     "sub_2D6E10"
+    ]
+   },
+   {
+    "file": "src/l/setupMenu.c",
+    "patch": "patches/online_chosen.patch",
+    "functions": [
+     "sub_2CAD20"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/online_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/online_game.patch",
+    "functions": [
+     "sub_670C0",
+     "sub_65940"
+    ]
+   },
+   {
+    "file": "src/e/loadbar.c",
+    "patch": "patches/online_loading.patch",
+    "functions": [
+     "sub_156890"
+    ]
+   },
+   {
+    "file": "src/b/small.c",
+    "patch": "patches/online_settings.patch",
+    "functions": [
+     "sub_69620"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   },
+   {
+    "file": "src/a/mem.c",
+    "patch": "patches/online_memory.patch",
+    "functions": [
+     "memInit"
+    ]
+   },
+   {
+    "file": "src/j/kind1b2.c",
+    "patch": "patches/online_models.patch",
+    "functions": [
+     "sub_242BA0"
+    ]
+   },
+   {
+    "file": "src/e/chrstate.c",
+    "patch": "patches/online_preload.patch",
+    "functions": [
+     "sub_158BC0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_session.c",
+   "src/online_report.c",
+   "src/online_step.c",
+   "src/online_screens.c",
+   "src/online_state.c",
+   "src/online_characters.c",
+   "src/online_clean.c",
+   "src/online_sound.c",
+   "src/online_view.c",
+   "src/online_sdk.c",
+   {
+    "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_netplay.cpp",
+    "flags": [
+     "/TP",
+     "/DNP_MAX_PEERS=1"
+    ],
+    "outside": true
+   }
+  ],
+  "libs": [
+   "xnet.lib"
+  ],
+  "steady": "all",
+  "test": true,
+  "noise": true
+ },
+ "t4": {
+  "take": [
+   {
+    "file": "src/l/frontStart.c",
+    "patch": "patches/online_front.patch",
+    "functions": [
+     "sub_2D0A60",
+     "sub_2D6E10"
+    ]
+   },
+   {
+    "file": "src/l/setupMenu.c",
+    "patch": "patches/online_chosen.patch",
+    "functions": [
+     "sub_2CAD20"
+    ]
+   },
+   {
+    "file": "src/b/pad.c",
+    "patch": "patches/online_pad.patch",
+    "functions": [
+     "sub_438B0"
+    ]
+   },
+   {
+    "file": "src/b/game.c",
+    "patch": "patches/online_game.patch",
+    "functions": [
+     "sub_670C0",
+     "sub_65940"
+    ]
+   },
+   {
+    "file": "src/e/loadbar.c",
+    "patch": "patches/online_loading.patch",
+    "functions": [
+     "sub_156890"
+    ]
+   },
+   {
+    "file": "src/b/small.c",
+    "patch": "patches/online_settings.patch",
+    "functions": [
+     "sub_69620"
+    ]
+   },
+   {
+    "file": "src/e/clock.c",
+    "patch": "patches/test_clock.patch",
+    "functions": [
+     "sub_1538C0"
+    ]
+   },
+   {
+    "file": "src/b/music.c",
+    "patch": "patches/sound_ends.patch",
+    "functions": [
+     "sub_45460",
+     "sub_454B0",
+     "sub_45500",
+     "sub_45540",
+     "sub_45820",
+     "sub_45A00",
+     "sub_45A40",
+     "sub_45AA0"
+    ]
+   },
+   {
+    "file": "src/h/radar.c",
+    "patch": "patches/view_radar.patch",
+    "functions": [
+     "sub_34B700"
+    ]
+   },
+   {
+    "file": "src/a/gameloop.c",
+    "patch": "patches/view_draw.patch",
+    "functions": [
+     "sub_3C440"
+    ]
+   },
+   {
+    "file": "src/h/netClients.c",
+    "patch": "patches/view_players.patch",
+    "functions": [
+     "sub_3567C0",
+     "sub_356800"
+    ]
+   },
+   {
+    "file": "src/j/level25b.c",
+    "patch": "patches/view_size.patch",
+    "functions": [
+     "sub_25A570"
+    ]
+   },
+   {
+    "file": "src/a/tex.c",
+    "patch": "patches/view_clip.patch",
+    "functions": [
+     "sub_1A010",
+     "sub_1A0D0",
+     "sub_1A260"
+    ]
+   },
+   {
+    "file": "src/a/prims.c",
+    "patch": "patches/view_target.patch",
+    "functions": [
+     "sub_1EDE0"
+    ]
+   },
+   {
+    "file": "src/a/mem.c",
+    "patch": "patches/online_memory.patch",
+    "functions": [
+     "memInit"
+    ]
+   },
+   {
+    "file": "src/j/kind1b2.c",
+    "patch": "patches/online_models.patch",
+    "functions": [
+     "sub_242BA0"
+    ]
+   },
+   {
+    "file": "src/e/chrstate.c",
+    "patch": "patches/online_preload.patch",
+    "functions": [
+     "sub_158BC0"
+    ]
+   }
+  ],
+  "ours": [
+   "src/online_session.c",
+   "src/online_report.c",
+   "src/online_step.c",
+   "src/online_screens.c",
+   "src/online_state.c",
+   "src/online_characters.c",
+   "src/online_clean.c",
+   "src/online_sound.c",
+   "src/online_view.c",
+   "src/online_sdk.c",
+   {
+    "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_netplay.cpp",
+    "flags": [
+     "/TP",
+     "/DNP_MAX_PEERS=1"
+    ],
+    "outside": true
+   }
+  ],
+  "libs": [
+   "xnet.lib"
+  ],
+  "steady": "all",
+  "test": true
+ }
+}

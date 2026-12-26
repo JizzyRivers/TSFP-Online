@@ -1,0 +1,10 @@
+--- a/src/e/loadbar.c
++++ b/src/e/loadbar.c
+@@ -652,2 +652,3 @@
+ /* one picture of the loading screen */
++void online_loadTick(void);
+ void sub_156890(void)
+@@ -658,2 +659,3 @@
+ 
++    online_loadTick();
+     if (progress >= dword_4E7A88[dword_74A994])

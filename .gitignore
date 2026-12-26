@@ -1,0 +1,7 @@
+# never commit: original game files, anything built from them, local settings, decomp-derived scratch
+/private/
+/out/
+/config.json
+__pycache__/
+*.xbe
+*.iso

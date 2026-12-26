@@ -1,0 +1,12 @@
+--- a/src/e/chrstate.c
++++ b/src/e/chrstate.c
+@@ -89,3 +89,4 @@
+ /* load the sounds and models of the characters that can appear */
++void online_preload(void);
+ void sub_158BC0(void)
+ {
+@@ -93,3 +94,4 @@
+         return;
+     debugNull();
++    online_preload();
+     if (byte_7DE455 == 10 && dword_79094C != 100) {

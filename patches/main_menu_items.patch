@@ -1,0 +1,20 @@
+--- a/src/l/attract.c
++++ b/src/l/attract.c
+@@ -26,2 +26,3 @@
+ #include "frontvars.h"
++#include "online.h"
+ 
+@@ -549,5 +550,5 @@
+     if (g_language == 4 || g_language == 1)
+-        gap = 2.0f;
++        gap = 1.25f;                            /* nine lines in the height of eight */
+     else
+-        gap = 2.5f;
++        gap = 1.75f;
+     sub_71B10(1, gap, 1, 1);
+@@ -579,3 +580,4 @@
+     sub_71730(sub_71630(), (int)sub_3D7B0(5803));
+-    if (dword_761400 >= 0 && dword_761400 <= 7)
++    online_menuItem();
++    if (dword_761400 >= 0 && dword_761400 <= ONLINE_ITEM)
+         sub_77110(menu, dword_761400);

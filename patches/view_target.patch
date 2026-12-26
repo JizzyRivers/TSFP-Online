@@ -1,0 +1,10 @@
+--- a/src/a/prims.c
++++ b/src/a/prims.c
+@@ -1296,2 +1296,3 @@
+ /* draw into a texture, or into the screen again */
++void online_viewTarget(int target);
+ void sub_1EDE0(int target, int unused)
+@@ -1299,2 +1300,3 @@
+     sub_22FF0();
++    online_viewTarget(target);
+     if (target >= 0) {

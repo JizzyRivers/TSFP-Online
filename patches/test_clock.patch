@@ -1,0 +1,15 @@
+--- a/src/e/clock.c
++++ b/src/e/clock.c
+@@ -12,2 +12,4 @@
+ int musicIsMuted(void);
++int online_ticks(int ticks);
++void online_updateEnd(void);
+ 
+@@ -72,2 +74,3 @@
+         dword_4E7940 = 1;
++    dword_4E7940 = online_ticks(dword_4E7940);
+     dword_4E7948 = (float)dword_4E7940;
+@@ -98,2 +101,3 @@
+     sub_150190();
++    online_updateEnd();
+ }

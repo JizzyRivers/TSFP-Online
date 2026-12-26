@@ -1,0 +1,11 @@
+--- a/src/a/file.c
++++ b/src/a/file.c
+@@ -382,2 +382,3 @@
+ 
++int online_discHeld(void);
+ void streamUpdate(void)
+@@ -394,2 +395,4 @@
+         case 1:
++            if (online_discHeld())
++                return;
+             __wbinvd();

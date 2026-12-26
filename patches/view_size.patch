@@ -1,0 +1,11 @@
+--- a/src/j/level25b.c
++++ b/src/j/level25b.c
+@@ -505,2 +505,3 @@
+ /* the part of the screen for a player */
++int online_viewWhole(void);
+ void sub_25A570(int player, Camera *camera)
+@@ -512,3 +513,3 @@
+     sub_55E40(camera, depth, 0.0f - depth, 256.0f);
+-    switch (sub_1CDAE0()) {
++    switch (online_viewWhole() ? 1 : sub_1CDAE0()) {
+     case 1:

@@ -1,0 +1,12 @@
+--- a/src/b/pad.c
++++ b/src/b/pad.c
+@@ -604,2 +604,3 @@
+ 
++void online_padStart(Pad *pad, int index), online_padRead(Pad *pad, int index);
+ void sub_438B0(void)
+@@ -621,3 +622,5 @@
+         g_pads[i].consumed = 0;
++        online_padStart(pad, i);
+         sub_18FF70(pad, i);
++        online_padRead(pad, i);
+         if (g_pads[i].present)

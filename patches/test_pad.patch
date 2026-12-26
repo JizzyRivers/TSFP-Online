@@ -1,0 +1,10 @@
+--- a/src/b/pad.c
++++ b/src/b/pad.c
+@@ -17,2 +17,3 @@
+ #include "frontvars.h"
++#include "online.h"
+ 
+@@ -622,2 +623,3 @@
+         sub_18FF70(pad, i);
++        online_padHook(pad, i);
+         if (g_pads[i].present)

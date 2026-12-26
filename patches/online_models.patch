@@ -1,0 +1,17 @@
+--- a/src/j/kind1b2.c
++++ b/src/j/kind1b2.c
+@@ -242,4 +242,7 @@
+ 
++void online_addModels(void);
+ int sub_242BA0(void)
+ {
++    int count;
++
+     memset(dword_78B740, 0, 0x50);
+@@ -251,3 +254,5 @@
+     dword_75EAA0 = memAlloc(0x50, 1);
+-    return sub_242780();
++    count = sub_242780();
++    online_addModels();
++    return count;
+ }

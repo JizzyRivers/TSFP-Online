@@ -1,0 +1,12 @@
+--- a/src/l/frontStart.c
++++ b/src/l/frontStart.c
+@@ -30,2 +30,3 @@
+ #include "netcalls.h"
++#include "online.h"
+ 
+@@ -90,2 +91,5 @@
+         sub_79B70(dword_7613E4, off_524578);
++        break;
++    case ONLINE_ITEM:
++        online_menuChosen(menu);
+         break;

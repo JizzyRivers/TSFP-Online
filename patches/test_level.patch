@@ -1,0 +1,10 @@
+--- a/src/b/game.c
++++ b/src/b/game.c
+@@ -974,2 +974,3 @@
+ /* clear the state of a game that is about to start, and take over its settings */
++void online_levelStart(void);
+ void sub_670C0(void)
+@@ -1030,2 +1031,3 @@
+     sub_42510();
++    online_levelStart();
+ }

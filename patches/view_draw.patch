@@ -1,0 +1,48 @@
+--- a/src/a/gameloop.c
++++ b/src/a/gameloop.c
+@@ -113,2 +113,4 @@
+ /* moves and draws everything once */
++void online_viewBegin(void), online_viewEnd(void), online_viewPass(int player), online_viewPassesOver(void);
++int online_viewPasses(void);
+ void sub_3C440(void)
+@@ -159,2 +161,3 @@
+     sub_1CE420();
++    online_viewBegin();
+     if (!dword_7EB2E4) {
+@@ -185,3 +188,4 @@
+         if (!(g_gameFlags & 0x20000000)) {
+-            for (i = 0; i < sub_1CDAE0(); i++) {
++            for (i = 0; i < online_viewPasses(); i++) {
++                online_viewPass(i);
+                 if (dword_79094C == 101)
+@@ -194,2 +198,3 @@
+             }
++            online_viewPassesOver();
+         }
+@@ -204,3 +209,4 @@
+         if (!(g_gameFlags & 0x20000000)) {
+-            for (i = 0; i < sub_1CDAE0(); i++) {
++            for (i = 0; i < online_viewPasses(); i++) {
++                online_viewPass(i);
+                 dword_7B0C7C = &g_players[sub_356800(i)];
+@@ -209,2 +215,3 @@
+             }
++            online_viewPassesOver();
+         } else {
+@@ -214,3 +221,4 @@
+         if (!(g_gameFlags & 0x20000000)) {
+-            for (i = 0; i < sub_1CDAE0(); i++) {
++            for (i = 0; i < online_viewPasses(); i++) {
++                online_viewPass(i);
+                 dword_7B0C7C = &g_players[sub_356800(i)];
+@@ -219,2 +227,3 @@
+             }
++            online_viewPassesOver();
+         } else {
+@@ -234,3 +243,4 @@
+     }
+-    debugNull();
+-}
++    online_viewEnd();
++    debugNull();
++}

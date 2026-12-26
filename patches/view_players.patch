@@ -1,0 +1,33 @@
+--- a/src/h/netClients.c
++++ b/src/h/netClients.c
+@@ -320,2 +320,3 @@
+ 
++int online_viewCount(int count), online_viewPlayer(int local, int player);
+ int sub_3567C0(void)
+@@ -323,6 +324,6 @@
+     if (netIsActive() && dword_774028 && dword_774028->numPlayers < g_numPlayers)
+-        return dword_774028->numPlayers;
++        return online_viewCount(dword_774028->numPlayers);
+     if (g_numPlayers > 4)
+-        return dword_5236C4;
+-    return g_numPlayers;
++        return online_viewCount(dword_5236C4);
++    return online_viewCount(g_numPlayers);
+ }
+@@ -338,11 +339,11 @@
+     if (dword_79094C == 101)
+-        return local;
++        return online_viewPlayer(local, local);
+     if (netIsActive() && !dword_774028)
+-        return local;
++        return online_viewPlayer(local, local);
+     if (netIsActive() && !dword_774028->players[local])
+-        return local;
++        return online_viewPlayer(local, local);
+     else if (netIsActive() && dword_774028->numPlayers <= g_numPlayers)
+-        return dword_774028->players[local]->index;
++        return online_viewPlayer(local, dword_774028->players[local]->index);
+     else
+-        return local;
++        return online_viewPlayer(local, local);
+ }

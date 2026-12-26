@@ -1,0 +1,20 @@
+--- a/src/h/radar.c
++++ b/src/h/radar.c
+@@ -679,2 +679,4 @@
+ /* the radars that have a picture of their own: drawn on the screen, turned when they are round, and copied into it */
++void online_viewPass(int player), online_viewPassesOver(void);
++int online_viewPasses(void);
+ void sub_34B700(void)
+@@ -684,4 +686,6 @@
+     sub_19650(0);
+-    for (i = 0; i < sub_1CDAE0(); i++) {
++    for (i = 0; i < online_viewPasses(); i++) {
+         Radar *r = &unk_778800[i];
++
++        online_viewPass(i);
+ 
+@@ -727,2 +731,3 @@
+     }
+-}
++    online_viewPassesOver();
++}

@@ -1,0 +1,8 @@
+--- a/src/b/small.c
++++ b/src/b/small.c
+@@ -118,3 +118,4 @@
+ int  sub_665C0(void) { return dword_6F11BC == 0; }
+-PlayerSettings *sub_69620(int i) { return &g_playerSlots[i].settings; }
++PlayerSettings *online_settingsOf(int player, PlayerSettings *settings);
++PlayerSettings *sub_69620(int i) { return online_settingsOf(i, &g_playerSlots[i].settings); }
+ Progress *sub_69630(void) { return dword_6F1E0C; }
