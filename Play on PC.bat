@@ -1,2 +1,2 @@
 @echo off
-start "" /D D:\xemu D:\xemu\xemu.exe -dvd_path "%~dp0out\online5.iso" -config_path "%~dp0private\xemu\play_exact.toml" -gdb tcp:127.0.0.1:12401
+start "" /D D:\xemu D:\xemu\xemu.exe -dvd_path "%~dp0out\online6.iso" -config_path "%~dp0private\xemu\play_exact.toml" -gdb tcp:127.0.0.1:12401

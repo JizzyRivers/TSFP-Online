@@ -145,7 +145,7 @@ static void enter(void)
     config.build = online_build;
     config.players = 2;
     if (online_route.kind == ROUTE_DIRECT && online_session.hosting)
-        online_hostBegin(&config);
+        online_host_begin(&config);
     memcpy(online_session.address, config.local.ip, 4);
     begun = online_session.hosting ? online_np_host(&online_netplayState, &config, work, online_session.code)
                                    : online_np_join(&online_netplayState, &config, work, online_session.typed);

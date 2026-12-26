@@ -2,7 +2,8 @@
 #define ONLINE_SESSION_H
 /* a game with another console: online_session.c is the connection and the start of levels, online_step.c the updates in step, online_screens.c the menus */
 #define NP_MAX_PEERS 1
-#include "online_net.h"
+#include "../netplay/game/online_net.h"
+#include "../netplay/game/online_host.h"
 #include "actors.h"
 #include "online_state.h"
 #define ONLINE_TESTS 14
@@ -51,15 +52,14 @@ typedef struct OnlineSession {
     unsigned char address[4];                   /* of this console, in its own network */
 } OnlineSession;
 /* how the consoles find each other: online_route.c */
-enum { ROUTE_STORE, ROUTE_OWN, ROUTE_DIRECT };  /* the public server; a server of the player's own; no server, the console that hosts is one itself: online_host.c */
-#define ONLINE_PORT 7475
+enum { ROUTE_STORE, ROUTE_OWN, ROUTE_DIRECT };  /* the public server; a server of the player's own; no server, the console that hosts is one itself: netplay/game/online_host.c */
+#define ONLINE_PORT ONLINE_HOST_PORT
 #define ONLINE_ADDRESS 40
 typedef struct OnlineRoute { int magic, kind; char own[ONLINE_ADDRESS], host[ONLINE_ADDRESS]; } OnlineRoute;    /* own: the player's server; host: the console that was joined last */
 extern OnlineRoute online_route;
 void online_routeLoad(void), online_routeSave(void);
 int  online_routeStart(int hosting);            /* 0: the address makes no sense */
 int  online_routeRead(char *text, char *name, unsigned char *ip, int *port);
-void online_hostBegin(np_config *config);       /* this console is the server of its own room */
 #define ONLINE_CHARACTERS 6
 extern unsigned char online_characters[13][ONLINE_CHARACTERS];
 extern OnlineSession online_session;

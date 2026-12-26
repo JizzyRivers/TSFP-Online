@@ -1,112 +1,82 @@
 # TSFP-Online
 
-Builds a modified Xbox executable of *TimeSplitters: Future Perfect* from your own copy of the game. The goal is online story co-op.
+timesplitters future perfect, the og xbox one, story co-op, over the internet. two xboxes, two couches, one campaign. the game shipped with story co-op on split screen only, so we fixed that 20 years late
 
-This repository holds only our own code, small patches and build scripts. It has no game code, executable, disc image or game data, and nothing built from them may be published. The decompilation it uses (nrgst183/timesplitters-fp-xbox-decomp) has no licence and is not included: get it yourself.
+each of u gets the whole screen. no split screen, no squintin
 
-## How it works
+## props first
 
-The original executable stays as it is, at its addresses. Our code goes into a new section, `ONLINE`, at 0x8A0000, and each function we replace gets a jump to the new one. Replacements are compiled from the decompilation's own files, with a patch from `patches/`.
+none of this happens without [nrgst183](https://github.com/nrgst183) n the [timesplitters-fp-xbox-decomp](https://github.com/nrgst183/timesplitters-fp-xbox-decomp). thats a byte matching decomp of the whole game, an insane amount of work, n we just bolt stuff onto it. go star it, go help it, theres functions left to match
 
-A build is refused when
-- a file defines a variable without an original address, unless its name begins with `online_`
-- a named reference in a function that is still the original's leads somewhere else than in the original
-- a replaced function is not proven to match
+## what works
 
-## Building
+- whole first level played on a real xbox with an xemu as player 2. 41,603 updates, not one difference
+- host / join with a room code, player list, ping, says if ur direct or on a relay
+- 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
+- cutscenes play on both, one person skips it n it skips for both
+- pick ur character, 6 per level, all from the right time period
+- if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
-Windows, Python 3.12, git, the Xbox SDK with Visual C++ 7.1, the decompilation, your `default.xbe` (US retail) and disc image. Copy `config.example.json` to `config.json` and fill it in. Then:
+## what dont, or aint proven yet
+
+- everything after that first level on a **real** xbox. same for the cutscenes, the characters, the bigger steps n the 3 connections. all of it works xemu to xemu, the console test is next
+- other levels all start n run in sync for the first few seconds, nobody played em thru
+- the results screen after a level gets skipped
+- somebody drops out, the game sits there for 10 seconds before it gives up
+- u hear sounds from around both players, its a feature now
+- some levels are real tight on memory with the extra characters
+- both of u need the exact same build
+
+## u need
+
+- ur own copy of the game, us retail. nothin from the game is in here n nobody here is gonna send u one
+- a modded xbox, or xemu
+- to build it: windows, python 3.12, git, the xbox sdk with visual c++ 7.1, n the [decomp](https://github.com/nrgst183/timesplitters-fp-xbox-decomp)
+
+**xemu playin with a real xbox needs `hard_fpu = false` under `[perf]` in its toml**. slower, but without it the two do math different n the game drifts apart. ask me how i know
+
+## build it
 
 ```
-python build.py step3          out/step3/default.xbe
-python build.py step3 --iso    and a test disc, out/test.iso
+git clone --recurse-submodules https://github.com/JizzyRivers/TSFP-Online
 ```
 
-The result has no valid signature: it needs xemu or a modded console.
+copy `config.example.json` to `config.json`, fill in where ur stuff is, then
 
-| Build | Contents |
-|---|---|
-| step1 | an empty new section |
-| step2 | `sub_438B0`, which reads the controllers, replaced by its own unchanged source |
-| step3 | the line "Online Co-op" in the main menu; its box shows the free memory |
-| step3test | the same, and buttons can be pressed by `tools/drive.py` |
-| basetest | only the button input |
-| replay | the replay test: scripted controllers, one tick per update, counted sound ends, a log of checksums |
-| early | for a console: whole-screen view on or off, with its frame rate |
-| online | story co-op with another console: Story, Online Co-op in the main menu |
-| view | the same, and with `online_view` = 1 each console shows only its own player (`online_view+4` = 0 or 1) on the whole screen |
+```
+python build.py online --iso=online     disc image for xemu, out/online.iso
+python build.py online --console        default.xbe for a real xbox, out/online/default.xbe
+```
 
-## Testing
+to get it on the console: `python tools/extract.py private/console` pulls the files outta ur disc image, then `python tools/console.py ur.xbox.ip --data --xbe online` sends it all over ftp into `F:\Homebrew\TSFP-Online`. it only ever writes in that one folder
 
-`tools/drive.py` boots a disc in xemu, presses buttons, takes pictures and reads memory through the debugger port. It expects a folder `private/xemu` with its own `xemu.toml`, EEPROM and hard disk image: use copies. The path of xemu.exe is set in the script.
+## play
 
-`tools/replay.py NAME SECONDS` plays the first story level for two players in two xemu copies at once (`private/xemu` and `private/xemu2`), with the same scripted controllers, and compares 16 values after every update. NAME begins with `replay-`. `--b "set:online_replay=0x1F"` disturbs the second machine: random slow updates and late disc reads. `tools/memdiff.py` names the variables that differ between two memory dumps.
+story > online co-op. one hosts, reads the code out loud, the other one joins n types it in. thats it
 
-## Is the game the same twice?
+**online co-op > connection** if u wanna change how u find each other
 
-Yes, in all runs so far, once these are fixed: one tick for each update, the frame counter, the seeds of the random generators, and the ends of sounds. Scripts and characters wait until speech is over, and the original asks the sound hardware for that, which answers a little earlier or later each time. `src/online_sound.c` counts the ends from the length of each sound instead.
-
-| Run | Second machine | Updates compared | Differences |
-|---|---|---|---|
-| sound hardware asked, as in the original | normal | 3,299 | from update 1,514 |
-| s2 | normal | 4,183 | none |
-| t1 | disturbed | 3,732 | none |
-| l1, another script | disturbed | 12,417 | none |
-| c1, restart from a checkpoint at 2,200 | disturbed | 4,218 | none |
-
-On the undisturbed machine the counted starts equal the hardware's, and the ends differ by 0 (streams) or 1 frame (memory) in the median, 10 at most.
-
-Not tested: other levels, streaming of level parts during play (it never happened in these runs), different player settings on the two consoles, and real hardware.
-
-## A whole screen for each player
-
-`src/online_view.c`. Drawing changes the state of the game: it marks which props were seen and places the animations of some, and the next update reads that. The radars count too: they mark who is on them, which decides whether some props run. With only the own view drawn the two machines differed from update 1,353 on. So every console goes through the drawing of both views in the same order, both in the size of the whole screen, and what belongs to the other player is clipped away. While a view is drawn the game believes that one player is on the console, so the display and menus have the size of a game for one.
-
-Where the game itself gives one camera the whole screen, as in flights through a level, both consoles show that one. When a player pauses, the other sees "Game Paused".
-
-Open points: both views are still computed, so it costs about as much as the split screen or more; sounds are heard from the places of both players.
-
-## Online co-op
-
-`python build.py online --iso=online` for xemu, `--console` for a console's hard disk. The console version has its own title ID and so its own saves; `tools/extract.py` and `tools/console.py` put the game's files and the build on the console. Both versions of one build can play together, different builds cannot.
-
-`src/online_session.c` is the connection and the start of a level, `online_step.c` the exchange of controllers and checksums for each update, `online_screens.c` the menu. The netplay library (`netplay/`) and the SDK's `xnet.lib` are linked into the new section; the game's own network code is never started at the same time.
-
-### How the consoles find each other
-
-Online Co-op, Connection. The choice and the addresses are remembered. Everything is UDP, and sealed between the two consoles: a server cannot read or change it.
-
-| Choice | How it works | What the player types |
+| | whats it do | friend types |
 |---|---|---|
-| xboxhomebrew.store | The public server introduces the consoles. They then talk straight to each other if their routers allow it, otherwise the server relays | the room code |
-| Own server | The same over your own server | its address once on both consoles, then the room code |
-| Direct play | No server: the console that hosts is the server of its room (`src/online_host.c`) | the host's address, then the room code |
+| xboxhomebrew.store | public relay, goes direct if ur routers are cool with it | the code |
+| own server | same but its ur box. both of u put the address in once | the code |
+| direct play | no server. best one for the same house or a vpn | hosts ip n the code |
 
-The list of players shows `direct` or `relay` beside the ping.
+- **run ur own relay**: its one node file, [guide is here](https://github.com/JizzyRivers/xboxgames-online/blob/main/SELF-HOSTING.md)
+- direct play over the internet: the host forwards udp 7475 to the xbox, n the friend types the hosts internet ip, not the one on the screen
+- xemu can join direct play fine. hostin from it needs that port forwarded in xemu too
 
-An address is a name or a number, with `:port` if it is not 7475 (a comma does as well: it is on the first page of the keyboard).
+when somethin goes sideways theres an `online_report.txt` next to the xbe after a level
 
-Your own server needs Node and UDP port 7475 open to both consoles: `node netplay/server/server.js`. `NETPLAY_PORT` sets another port. Each game must be allowed when `NETPLAY_TITLES` is used: this one is `45410066`.
+## how it works
 
-Direct play works at once in a home network or a VPN. Over the internet the host's router must forward UDP port 7475 to the console, and the other player types the host's internet address, not the one on the screen. An xemu with the usual NAT network can join, but hosts only with that port forwarded in its settings.
+the original xbe stays put. our code goes in a new section on the end n the functions we change get a jump to it. both consoles run the entire game n only send each other the buttons, so every single update has to come out the same on both, down to the last bit. a pentium 3 n an emulator dont even agree on what a sine is, so that was fun
 
-`tools/play.py NAME SECONDS` lets two xemu copies play each other, `--real` over the public server, `--route own` or `--route direct` for the others, `--type` with the code (and address) typed on the game's keyboard.
+long version with all the gory details: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)
 
-The room page lists the players with their character and ping. After the level is chosen, both choose a character from six of that time (`online_characters` in `online_session.c`; the first two are the game's own pair). `online_characters.c` adds the models that a level does not have. The choice is a line of that list, so in the next level each player gets the same line of the next list. Who skips a scene skips it for both.
+the netplay itself is its own repo, [xboxgames-online](https://github.com/JizzyRivers/xboxgames-online), so other games can use it. its in `netplay/` as a submodule. wanna do another game? [start here](https://github.com/JizzyRivers/xboxgames-online/blob/main/GAMES.md)
 
-One update normally is one frame. A console that needs longer asks for a longer update, up to three frames, and both play it: the speed of the game stays right, at fewer pictures.
+## licence stuff
 
-Tested on a real console with xemu: the whole first level, 41,603 updates without a difference (before the characters, scenes and longer updates were added). Tested in xemu only: those, the three connections, the start of every level, pause, quit, a wrong code, a lost connection.
-
-Left out for now: the screen after a level. A connection counts as lost after 10 seconds, during which the game stands still. With characters that a level does not have, little memory is left in some (1.3 MB).
-
-A real console and xemu calculate differently in three ways:
-- `rsqrtss` is rough on the console's processor and exact in xemu. build.py replaces all 335.
-- Sines, arc tangents and logarithms keep 64 bits on the console, but only the 24 that the arithmetic is set to in xemu. build.py shortens every result (`"steady": "all"`), in the library too.
-- Numbers of more than 24 bits (whole numbers, doubles) are cut off *before* a calculation by xemu's fast mode. This can only be switched off in xemu: `[perf] hard_fpu = false`, slower. **An xemu that plays with a console needs it**; `Play on PC.bat` has it, tests have `play.py --exact ab`.
-
-`"noise": true` disturbs the last bits of sines for a test. `src/online_clean.c` clears all memory at the start (`/DJUNK=n`: fills it with numbers for a test; no difference found). `src/online_report.c` compares how both consoles calculate, names what differed on the screen, and writes `online_report.txt` beside the executable on a hard disk after every level, with the differing words of the players and views.
-
-## Licences
-
-`netplay/` and `src/online_net.*` are BSD-2-Clause or CC0-1.0, as their files say; the cryptography in `netplay/game/online_netplay.cpp` is Monocypher (`netplay/MONOCYPHER-LICENCE.md`).
+- `netplay/` is bsd 2 clause or cc0
+- dont post xbes or isos built with this, theyre full of the games code. share the source, everybody brings their own disc
