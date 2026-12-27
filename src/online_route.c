@@ -1,6 +1,7 @@
 /* the ways to the other console, and what the player typed for them; kept in the game's own folder for its data */
 #include <string.h>
 #include "online_session.h"
+#include "online_http.h"
 
 #define MAGIC 0x31524E4F                        /* "ONR1" */
 #define FILE_NAME "T:\\online_route.bin"
@@ -99,6 +100,7 @@ void online_routeSave(void)
 
 int online_routeStart(int hosting)
 {
+    online_httpClose();                         /* the maps may still have the network */
     if (online_route.kind == ROUTE_STORE)
         online_net_start(online_server.name, (unsigned short)online_server.port, online_server.address, 0);
     else if (online_route.kind == ROUTE_DIRECT && hosting)

@@ -33,6 +33,7 @@ bad('tileset', 'tile set', i16(h, 0x0A, 6)); bad('music', 'music', i16(h, 0x0E, 
 bad('character-set', 'character set', i16(h, 0x14, 12)); bad('character-id', 'character', i16(h, 0x18, 177)); bad('character-count', 'character count', u8(h, 0x16, 255));
 bad('weapon-set', 'weapon set', i16(h, 0x40, 10)); bad('weapon-count', 'weapon count', u8(h, 0x42, 255)); bad('weapon-id', 'weapon', i16(h, 0x44, 70));
 bad('name-without-end', 'name', fill(h, 0x62, 32)); bad('text-without-end', 'text', fill(h, 0x82, 224)); bad('text2-without-end', 'text', fill(h, 0x162, 224));
+bad('name-size-code', 'name', u8(h, 0x62, 11)); bad('text-tab', 'text', u8(h, 0x82, 9)); bad('row-code', 'texts', u8(0xC77673, 1, 11));
 bad('layout', 'layout', u8(h, 0x242, 9)); bad('flags', 'flags', i32(h, 0x244, 0x40000)); bad('wrong-size', 'size', i32(h, 0x248, 5000));
 bad('tile-type', 'tile type', i32(T, 0, 45)); bad('tile-type-negative', 'tile type', i32(T, 0, -1)); bad('tile-rotation', 'tile rotation', u8(T, 7, 4));
 bad('tile-outside', 'tile place', u8(T, 84 + 4, 40)); bad('tile-below', 'tile place', u8(T, 6, -3)); bad('tile-above', 'tile place', u8(T, 84 + 6, 4));
@@ -64,4 +65,12 @@ bad('group-light', 'group light', i16(GRP, 0x74, 100, 3)); bad('group-tiles', 'g
 bad('group-places', 'group tiles', i32(GRP, 0x20, 10, 4)); bad('group-place-index', 'group place', i16(GRP, 0x74, 492, 4)); bad('group-tile', 'group tile', i32(GRP, 0x2C, 4, 4));
 bad('group-action', 'group action', i32(GRP, 0x7C, 3, 5)); bad('places-size', 'places', i32(GRP, 0x20, 1, 4)); bad('text-row-without-end', 'texts', fill(0xC77673, 64, 64));
 bad('lights-size', 'lights', u8(GRP, 0x76, 0, 3));
+/* numbers of path nodes: the sample has 1001 to 1015 and 9001 to 9015 */
+bad('tile-links-huge', 'tile links', i16(T, 0x20, -1)); bad('tile-links-size', 'tile links', i16(T, 0x20, 3)); bad('tile-link-zero', 'tile link', i16(T, 0x20, 1));
+bad('tile-link-high', 'tile link', m => { i16(T, 0x20, 1)(m); i16(T, 40, 1001)(m); i16(T, 42, 1016)(m); });
+bad('item-node-zero', 'item node', i32(T, 56 + 0x18, 0)); bad('item-node-high', 'item node', i32(T, 56 + 0x18, 1016)); bad('item-spot-high', 'item node', i32(T, 56 + 0x18, 9016));
+bad('gun-on-way', 'item node', i32(T, TILE4 + 136 + 0x18, 1001)); bad('person-node', 'character node', i16(OBJ, 0x44, 1016)); bad('person-node-zero', 'character node', i16(OBJ, 0x48, 0));
+bad('way-down-shut', 'item node', m => { m[find(m, T)] = 6; m.writeInt16LE(72, find(m, T) + 0x24); const a = find(m, T) + 56, n = Buffer.concat([m.subarray(0, a), Buffer.alloc(16), m.subarray(a)]);
+  n.writeInt32LE(1015, a + 16 + 0x18); n.writeInt32LE(m.readInt32LE(find(m, T) - 4) + 16, find(m, T) - 4); n.writeInt32LE(n.length, H + 0x248); n.writeInt32LE(n.length - 8, n.length - 4); return n; });
+bad('action-node', 'action node', m => { i32(ACT, 4, 1, 2)(m); i32(ACT, 0x10, 9016, 2)(m); }); bad('action-clock', 'action group', i32(ACT, 4, 4, 2));
 module.exports = make;

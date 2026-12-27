@@ -1,15 +1,15 @@
 --- a/src/l/frontStart.c
 +++ b/src/l/frontStart.c
-@@ -30,2 +30,3 @@
+@@ -29,4 +29,5 @@
+ #include "menucalls.h"
  #include "netcalls.h"
 +#include "online.h"
  
-@@ -58,3 +59,3 @@
+ extern int dword_5236BC, dword_5236C0;
+@@ -56,5 +57,5 @@
+     switch (dword_761400) {
      case 0:
 -        sub_79B70(dword_7613E4, off_5238E0);
 +        online_story();
          break;
-@@ -381,2 +382,3 @@
-     }
-+    screen = online_screenAfter(screen);
-     if (screen && !sub_193BB0(dword_7613E4, screen))
+     case 1:

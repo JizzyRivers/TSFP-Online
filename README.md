@@ -16,6 +16,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
 - cutscenes play on both, one person skips it n it skips for both
 - pick ur character, 6 per level, all from the right time period
+- share mapmaker maps right from the game: browse, search, download, upload, vote. works in xemu, real xbox test is next
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
 ## what dont, or aint proven yet
@@ -68,7 +69,16 @@ story > online co-op. one hosts, reads the code out loud, the other one joins n 
 - direct play over the internet: the host forwards udp 7475 to the xbox, n the friend types the hosts internet ip, not the one on the screen
 - xemu can join direct play fine. hostin from it needs that port forwarded in xemu too
 
-when somethin goes sideways theres an `online_report.txt` next to the xbe after a level
+## maps
+
+mapmaker > online maps. grab what other people made, it lands in ur normal mapmaker list n u can play it right there. upload one of urs n u get a 6 character code to give out, anybody can load it with that. it shows up in the public list once somebody looked at it
+
+- the maps live on xboxhomebrew.store, u need a network cable n thats it, no account
+- every map gets checked on the server n again on ur console before the game touches it, cuz the game believes anything a map file tells it
+- maps u made with the regular disc game show up for upload too. it only reads em
+- ur profile name goes on the map. takin one back down works from the console that sent it
+
+when somethin goes sideways in co-op theres an `online_report.txt` next to the xbe after a level
 
 ## how it works
 

@@ -10,7 +10,7 @@ const add = (name, map) => { files.push(Buffer.from(map)); names.push(name); };
 for (const full of [true, false]) { const r = validate(sample(full)); say(r.ok, `sample ${full}: ${r.reason}`); add('sample', sample(full)); const w = Buffer.concat([sample(full), Buffer.alloc(0x8000 - sample(full).length)]); say(validate(w).ok, 'whole file ' + full); add('whole', w); }
 for (const [name, reason, map] of bad) { const r = validate(map); say(!r.ok && r.reason === reason, `${name}: ${r.ok ? 'accepted' : r.reason}, expected ${reason}`); add(name, map); }
 
-{ const m = sample(); m.write('a\tb\nc\x85\xe9', 16 + 0x62, 'latin1'); m[16 + 0x62 + 7] = 0; const r = validate(m); say(r.ok && r.name === 'a b c \xe9', 'control characters: ' + JSON.stringify(r.name)); }
+{ const m = sample(); m.write('a\nb\nc\x85\xe9', 16 + 0x62, 'latin1'); m[16 + 0x62 + 7] = 0; const r = validate(m); say(r.ok && r.name === 'a b c \xe9', 'control characters: ' + JSON.stringify(r.name)); }
 
 { const m = sample(), t = m.indexOf(Buffer.from([0x69, 0x76, 0xC7, 0])) + 8; m.writeFloatLE(1.01, t + 0x14); m.writeFloatLE(-0.01, t + 0x18); say(validate(m).ok, 'sliders'); add('sliders', m); }
 

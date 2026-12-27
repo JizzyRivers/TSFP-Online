@@ -17,7 +17,7 @@ function tile(type, x, y, z, rot, items = []) {
 function sample(full = true) {
   const tiles = [
     tile(1, 0, 0, 0, 0, [item(0)]), tile(1, 39, 39, 3, 1), tile(34, 38, 10, -2, 3),
-    tile(7, 5, 5, 0, 2, full ? [item(53, [[0, 'f', 0.5], [4, 'f', 0.25], [8, 'w', 42], [0x12, 'w', 0]]), item(17, [[4, 'i', 20]]), item(5, [[0, 'i', 1]])] : [item(17)]),
+    tile(7, 5, 5, 0, 2, full ? [item(53, [[0, 'f', 0.5], [4, 'f', 0.25], [8, 'w', 42], [0x12, 'w', 0], [0x18, 'i', 9001]]), item(17, [[4, 'i', 20]]), item(5, [[0, 'i', 1]])] : [item(17)]),
   ];
   const body = [];
   if (full) {

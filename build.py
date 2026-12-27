@@ -100,6 +100,7 @@ class Program:
                 if s["func"]:
                     if o.take is None:
                         if s["cls"] == 2 and not new: bad.append(f"{o.src}: function {bare} is not called {OURS}...")
+                        if s["cls"] == 3 and a is not None: bad.append(f"{o.src}: the game has a function {bare} of its own, which would be used instead")
                         roots.append((o, s["sec"] - 1))
                     elif bare in o.take:
                         found.add(bare); f = self.funcs.get(a)

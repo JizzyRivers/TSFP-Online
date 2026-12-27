@@ -38,12 +38,34 @@ static const U8 online_most[37] = {
     20, 8, 8, 8, 10, 32, 20, 66, 66, 4, 4
 };
 
+/* links between the path nodes that a shape brings. ONLINE_BELOW: a way down, nothing comes unless it is open. ONLINE_STAIRS: 1, 4 or 5 nodes */
+static const U8 online_shapeLinks[45] = {
+    1, 0, 1, 6, 5, 8, 0, 16, 0, 0, 2, 19, 19, 32, 0, 1, 20, 0, 2, 7, 22, 18, 13, 22, 28, 12, 13, 2, 10, 12, 0, 21,
+    21, 19, 6, 0, 0, 0, 0, 26, 0, 32, 28, 8, 10
+};
+#define ONLINE_BELOW(type) ((type) == 6 || (type) == 13 || (type) == 16 || (type) == 17 || (type) == 24 || (type) >= 39 && (type) <= 42)
+#define ONLINE_STAIRS(type) ((type) == 5 || (type) == 43)
+#define ONLINE_OPEN 0x9000000
+#define ONLINE_WAY(v) ((v) >= 1001 && (v) <= 1000 + nodes)      /* a path node that there is */
+#define ONLINE_SPOT(v) ((v) >= 9001 && (v) <= 9000 + spots)     /* a node for items */
+static unsigned int online_pairs[200 * 16];                     /* the ways between tiles, once each: node << 16 | node */
+
 static int s32(const U8 *p) { return (int)(p[0] | p[1] << 8 | p[2] << 16 | (unsigned int)p[3] << 24); }
 static int u16(const U8 *p) { return p[0] | p[1] << 8; }
 static int s16(const U8 *p) { int v = u16(p); return v > 0x7FFF ? v - 0x10000 : v; }
 static int s8(const U8 *p) { return *p > 0x7F ? *p - 0x100 : *p; }
 static int in(int v, int lo, int hi) { return v >= lo && v <= hi; }
-static int ends(const U8 *p, int n) { while (n--) if (!*p++) return 1; return 0; }
+/* a text that ends inside its field, without control characters: the game takes 11 as the start of a size and copies its digits without a limit */
+static int ends(const U8 *p, int n)
+{
+    for (; n; n--, p++) {
+        if (!*p)
+            return 1;
+        if (*p < 32 && *p != '\n' || *p == 127)
+            return 0;
+    }
+    return 0;
+}
 /* the value of a slider, which stops one step late: -1.02 to 1.02. By its bits, without the FPU: larger numbers and NaN have larger ones */
 static int slider(const U8 *p) { return (s32(p) & 0x7FFFFFFF) <= 0x3F828F5C; }
 
@@ -54,7 +76,7 @@ const char *online_map_check(const U8 *map, int size)
     int first[13], count[13], bytes[13];        /* chunks of a kind lie one behind the other: where the first one starts */
     int kinds[3], cost[3], counts[37];
     const U8 *h, *p, *end;
-    int at, last, i, k, n, tiles, things, cast, v, messages, texts, lights, places;
+    int at, last, i, k, n, tiles, things, cast, v, messages, texts, lights, places, nodes, spots, links, pairs, clocks, counters;
 
     if (size == 0x8000) {
         size = s32(map + 16 + 0x248);
@@ -119,16 +141,19 @@ const char *online_map_check(const U8 *map, int size)
     for (i = 0; i < 37; i++)
         counts[i] = 0;
     cost[0] = cost[1] = cost[2] = 0;
+    nodes = spots = links = pairs = 0;
     things = count[ENTRY];
     p = map + first[TILES];
     end = p + bytes[TILES];
     for (i = 0; i < tiles; i++) {
         const U8 *shape;
-        int wide, deep, side;
+        int wide, deep, side, form, open, own;
 
         NEED(end - p >= 40, "tiles");
         NEED(in(s32(p), 0, 44), "tile type");
-        shape = online_shapes[s32(p)];
+        form = s32(p);
+        shape = online_shapes[form];
+        open = s32(p + 8) & ONLINE_OPEN;
         NEED(p[7] <= 3, "tile rotation");
         wide = shape[p[7] & 1];
         deep = shape[!(p[7] & 1)];
@@ -138,17 +163,27 @@ const char *online_map_check(const U8 *map, int size)
         NEED(p[0x23] < 2 && s16(p + 0x24) == shape[3], "tile");
         for (k = 0; k < 3; k++)
             cost[k] += shape[4 + k];
+        if (ONLINE_STAIRS(form)) {
+            nodes += open == ONLINE_OPEN ? 5 : open ? 4 : 1;
+            links += online_shapeLinks[form];
+        } else if (open || !ONLINE_BELOW(form)) {
+            nodes += shape[4];
+            spots += shape[5];
+            links += online_shapeLinks[form];
+        }
+        NEED(u16(p + 0x20) <= 32 && 40 + u16(p + 0x20) * 8 <= shape[3], "tile links");
         n = u16(p + 0x1E);
+        own = 0;
         NEED(end - p >= shape[3], "tiles");
         p += shape[3];
         for (; n; n--) {
-            int type, nodes;
+            int type, many;
 
             NEED(end - p >= 28, "items");
             type = s16(p + 0x0E);
-            nodes = p[0x14];
+            many = p[0x14];
             NEED(in(type, 0, 79), "item type");
-            NEED(in(nodes, 1, 64), "item nodes");
+            NEED(in(many, 1, 64) && (own += many) <= 32, "item nodes");
             NEED(p[0x15] < side && p[0x16] < side && p[0x17] < shape[2], "item place");
             NEED(u16(p + 0x10) < 8, "item direction");
             NEED(in(s16(p + 0x12), -1, count[GROUP] - 1), "item group");
@@ -162,13 +197,42 @@ const char *online_map_check(const U8 *map, int size)
             NEED(++counts[k] <= online_most[k], "too many of an item");
             if (type > 9)
                 things++;
-            NEED(end - p >= 24 + nodes * 4, "items");
-            p += 24 + nodes * 4;
+            NEED(end - p >= 24 + many * 4, "items");
+            p += 24 + many * 4;
         }
     }
     NEED(p == end, "tiles");
     NEED(things <= 50, "too many items");
     NEED(cost[0] <= 2400 && cost[1] <= 1024 && cost[2] <= 4400, "too much map");
+
+    /* the numbers of nodes, now that it is known how many there are: the game uses them unchecked */
+    NEED(nodes <= 2400, "too much map");
+    for (i = 0, p = map + first[TILES]; i < tiles; i++) {
+        n = u16(p + 0x1E);
+        for (p += online_shapes[s32(p)][3]; n; n--) {
+            v = s32(p + 0x18);
+            NEED(ONLINE_SPOT(v) || ONLINE_WAY(v) && !in(s16(p + 0x0E), 50, 55), "item node");
+            p += 24 + p[0x14] * 4;
+        }
+    }
+    for (i = 0, p = map + first[TILES]; i < tiles; i++) {
+        for (k = 0; k < u16(p + 0x20); k++) {
+            int a = u16(p + 40 + k * 8), b = u16(p + 42 + k * 8), j;
+            unsigned int back = (unsigned int)b << 16 | a;
+
+            NEED(ONLINE_WAY(a) && ONLINE_WAY(b), "tile link");
+            for (j = 0; j < pairs && online_pairs[j] != back; j++)
+                ;
+            if (j < pairs)                      /* the same way from its other end */
+                continue;
+            NEED(pairs < tiles * 16, "too many links");
+            online_pairs[pairs++] = (unsigned int)a << 16 | b;
+        }
+        n = u16(p + 0x1E);
+        for (p += online_shapes[s32(p)][3]; n; n--)
+            p += 24 + p[0x14] * 4;
+    }
+    NEED(links + pairs + 5 <= 4400, "too many links");          /* 5: between pairs of teleporters */
 
     for (i = 0, p = map + first[ENTRY]; i < count[ENTRY]; i++, p += 40)
         NEED(in(s8(p), 0, 39) && in(s8(p + 1), -2, 3) && in(s8(p + 2), 0, 39) && p[3] <= 14 && p[4] <= 2
@@ -187,8 +251,11 @@ const char *online_map_check(const U8 *map, int size)
         NEED(n <= 8, "character places");
         NEED(length >= 68 + n * 4 && length <= 112, "character");
         NEED(p[0x30] < 8 && in(s32(p + 0x34), 0, 7) && u16(p + 0x42) < 50, "character");
-        for (k = 0; k < n; k++)
+        for (k = 0; k < n; k++) {
             NEED(p[0x46 + k * 4] < tiles, "character place");
+            v = u16(p + 0x44 + k * 4);
+            NEED(ONLINE_WAY(v) || ONLINE_SPOT(v), "character node");
+        }
         p += length + 8;
     }
 
@@ -205,6 +272,10 @@ const char *online_map_check(const U8 *map, int size)
         NEED(in(s32(p + 8), 0, 25), "action verb");
         NEED(in(s16(p + 0x0E), kind && type == 2 ? 0 : -1, count[OBJECT] - 1), "action target");
         NEED(in(s16(p + 0x0C), kind && type != 2 && type != 8 ? 0 : -1, count[GROUP] - 1), "action group");
+        v = s32(p + 0x10);
+        NEED(!kind || type != 1 || v <= 8000 || ONLINE_SPOT(v), "action node");
+        if (kind && in(type, 3, 5))             /* areas, clocks, counters: the game makes room for as many as there are groups */
+            NEED(s32(map + first[GROUP] + s16(p + 0x0C) * 152 + 0x80) == type, "action group");
         v = s32(p + 0xAC);
         NEED(v == -1 || in(v, 1, 8), "action section");
         NEED(ends(p + 0x20, 64) && ends(p + 0x60, 64), "action text");
@@ -221,13 +292,15 @@ const char *online_map_check(const U8 *map, int size)
         for (k = 0, n = s32(p + 0x88); k < n; k++)
             NEED(in(s32(p + 0x8C + k * 4), 0, count[ACTION] - 1), "result");
     }
-    texts = lights = places = 0;
+    texts = lights = places = clocks = counters = 0;
     for (i = 0, p = map + first[GROUP]; i < count[GROUP]; i++, p += 152) {
         int kind = s32(p + 0x80), index = s16(p + 0x74), entries = p[0x76];
 
         NEED(ends(p, 32), "group name");
         NEED(in(kind, 0, 15), "group kind");
         NEED(in(s32(p + 0x84), -1, 79), "group item");
+        if (s32(p + 0x88) == 1)                 /* on the screen */
+            NEED((kind != 4 || ++clocks <= 8) && (kind != 5 || ++counters <= 8), "too many clocks");
         if (kind == 15)
             NEED(in(s32(p + 0x7C), 0, count[ACTION] - 1), "group action");
         if (kind == 7 || kind == 9 || kind == 14) {

@@ -309,15 +309,16 @@
     "file": "src/l/frontStart.c",
     "patch": "patches/online_front.patch",
     "functions": [
-     "sub_2D0A60",
-     "sub_2D6E10"
+     "sub_2D0A60"
     ]
    },
    {
     "file": "src/l/setupMenu.c",
     "patch": "patches/online_chosen.patch",
     "functions": [
-     "sub_2CAD20"
+     "sub_2C8940",
+     "sub_2CAD20",
+     "sub_2D6E10"
     ]
    },
    {
@@ -449,6 +450,14 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_sdk.c",
+   "src/online_map.c",
+   "src/online_maps.c",
+   "src/online_mapScreens.c",
+   {
+    "file": "src/online_http.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "netplay/game/online_net.c",
     "net": true,
@@ -481,15 +490,16 @@
     "file": "src/l/frontStart.c",
     "patch": "patches/online_front.patch",
     "functions": [
-     "sub_2D0A60",
-     "sub_2D6E10"
+     "sub_2D0A60"
     ]
    },
    {
     "file": "src/l/setupMenu.c",
     "patch": "patches/online_chosen.patch",
     "functions": [
-     "sub_2CAD20"
+     "sub_2C8940",
+     "sub_2CAD20",
+     "sub_2D6E10"
     ]
    },
    {
@@ -626,6 +636,14 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_sdk.c",
+   "src/online_map.c",
+   "src/online_maps.c",
+   "src/online_mapScreens.c",
+   {
+    "file": "src/online_http.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "netplay/game/online_net.c",
     "net": true,
@@ -659,15 +677,16 @@
     "file": "src/l/frontStart.c",
     "patch": "patches/online_front.patch",
     "functions": [
-     "sub_2D0A60",
-     "sub_2D6E10"
+     "sub_2D0A60"
     ]
    },
    {
     "file": "src/l/setupMenu.c",
     "patch": "patches/online_chosen.patch",
     "functions": [
-     "sub_2CAD20"
+     "sub_2C8940",
+     "sub_2CAD20",
+     "sub_2D6E10"
     ]
    },
    {
@@ -799,6 +818,14 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_sdk.c",
+   "src/online_map.c",
+   "src/online_maps.c",
+   "src/online_mapScreens.c",
+   {
+    "file": "src/online_http.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "netplay/game/online_net.c",
     "net": true,
@@ -832,15 +859,16 @@
     "file": "src/l/frontStart.c",
     "patch": "patches/online_front.patch",
     "functions": [
-     "sub_2D0A60",
-     "sub_2D6E10"
+     "sub_2D0A60"
     ]
    },
    {
     "file": "src/l/setupMenu.c",
     "patch": "patches/online_chosen.patch",
     "functions": [
-     "sub_2CAD20"
+     "sub_2C8940",
+     "sub_2CAD20",
+     "sub_2D6E10"
     ]
    },
    {
@@ -972,6 +1000,14 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_sdk.c",
+   "src/online_map.c",
+   "src/online_maps.c",
+   "src/online_mapScreens.c",
+   {
+    "file": "src/online_http.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "netplay/game/online_net.c",
     "net": true,
@@ -1006,15 +1042,16 @@
     "file": "src/l/frontStart.c",
     "patch": "patches/online_front.patch",
     "functions": [
-     "sub_2D0A60",
-     "sub_2D6E10"
+     "sub_2D0A60"
     ]
    },
    {
     "file": "src/l/setupMenu.c",
     "patch": "patches/online_chosen.patch",
     "functions": [
-     "sub_2CAD20"
+     "sub_2C8940",
+     "sub_2CAD20",
+     "sub_2D6E10"
     ]
    },
    {
@@ -1146,6 +1183,14 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_sdk.c",
+   "src/online_map.c",
+   "src/online_maps.c",
+   "src/online_mapScreens.c",
+   {
+    "file": "src/online_http.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "netplay/game/online_net.c",
     "net": true,

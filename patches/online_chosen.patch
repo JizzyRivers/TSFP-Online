@@ -1,6 +1,25 @@
 --- a/src/l/setupMenu.c
 +++ b/src/l/setupMenu.c
-@@ -4300,4 +4300,7 @@
+@@ -53,4 +53,5 @@
+ #include "netcalls.h"
+ #include "frontvars.h"
++#include "online.h"
+ 
+ int sub_32A620(void);
+@@ -3616,4 +3617,5 @@
+ 
+ /* the menu of the map maker */
++void online_mapsOpen(void);
+ void sub_2C8940(Menu *menu)
+ {
+@@ -3632,4 +3634,5 @@
+         sub_71730(sub_71630(), (int)sub_3D7B0(5809));
+     }
++    sub_79D60("Online maps", 3, 0x400, 2.0f, online_mapsOpen, 0);
+     sub_78540();
+     sub_793E0(0, *(int *)g_mapData == 0xC77667 ? 10.0f : 8.0f, sub_2C87B0);
+@@ -4300,6 +4303,9 @@
+ }
  
 +int online_levelChosen(int difficulty);
  void sub_2CAD20(Menu *menu)
@@ -8,3 +27,10 @@
 +    if (online_levelChosen(menu->item))
 +        return;
      frontVars.unk108 = 0.0f;
+     frontVars.difficulty = menu->item;
+@@ -5846,4 +5852,5 @@
+         break;
+     }
++    screen = online_screenAfter(screen);
+     if (screen && !sub_193BB0(dword_7613E4, screen))
+         sub_79B70(dword_7613E4, screen);
