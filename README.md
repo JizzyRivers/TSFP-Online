@@ -16,7 +16,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
 - cutscenes play on both, one person skips it n it skips for both
 - pick ur character, 6 per level, all from the right time period
-- share mapmaker maps right from the game: browse, search, download, upload, vote. works in xemu, real xbox test is next
+- share mapmaker maps right from the game: browse, search, download, upload, vote. uploaded one from a real xbox, pulled it back down n played it
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
 ## what dont, or aint proven yet
