@@ -6,6 +6,7 @@ usage: play.py NAME SECONDS [--real] [--script] [--log] [--shots] [--level N] [-
   --finish N the level is won after N updates
   --discs A,B --builds A,B   the discs in out/ of the two and the builds that are on them
   --route store|own|direct   how they find each other: own = a server at another port, direct = none (a needs exact_direct.toml, which forwards the port)
+  --no-profile   the hard disk has no profile of this title yet: the menus begin differently
   --exact a|b|ab   that copy calculates as a real console does (hard_fpu = false: slower)
   --then     after SECONDS of play, for both: pressa:BUTTONS, pressb:BUTTONS, wait:N, shot, status, skip:SECONDS (the next scene), level:UPDATES, cutb (switches the second one off), poke (makes the games differ), report"""
 import json, os, struct, subprocess, sys, time
@@ -69,7 +70,7 @@ def main():
     time.sleep(max(8, 8 + (now() - 14)))                                    # a slow start: the title takes longer as well
     for m in both: 
         if "--real" not in A: m.write(m.S["online_server"], b"\0" * 4); m.write(m.S["online_server"] + 0x24, bytes([10, 0, 2, 2]))
-    for wait, key in ((0, 0x80), (3, 8), (1, 0x80), (4, 0x80), (1.5, 8), (0.6, 0x80)):              # past the title and the profile; Story, Online Co-op
+    for wait, key in ((0, 0x80), (3, 8), (1, 0x80), (4, 0x80), (1.5, 8), (0.6, 0x80)) + (((2, 0x80), (1.5, 8), (0.6, 0x80)) if "--no-profile" in A else ()):   # past the title and the profile; Story, Online Co-op
         time.sleep(wait); [m.press(key) for m in both]
     time.sleep(1.5); [m.shot() for m in both]
     if "--route" in A:                                                      # the choice itself is tested by hand (--menus --then)

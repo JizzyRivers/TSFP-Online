@@ -36,7 +36,7 @@ The result has no valid signature: it needs xemu or a modded console.
 
 ## Testing
 
-`tools/drive.py` boots a disc in xemu, presses buttons, takes pictures and reads memory through the debugger port. It expects a folder `private/xemu` with its own `xemu.toml`, EEPROM and hard disk image: use copies. The path of xemu.exe is set in the script.
+`tools/drive.py` boots a disc in xemu, presses buttons, takes pictures and reads memory through the debugger port. `tools/pc.py D:/xemu` makes the folders `private/xemu`, `xemu2` and `xemu3` that it needs. Each has its own settings and EEPROM, and a small `hdd.qcow2` that holds only what that machine writes; the rest is read from your `hdd.img`, which is not changed. Run it again after `hdd.img` has changed. The path of xemu.exe is set in the scripts.
 
 `tools/replay.py NAME SECONDS` plays the first story level for two players in two xemu copies at once (`private/xemu` and `private/xemu2`), with the same scripted controllers, and compares 16 values after every update. NAME begins with `replay-`. `--b "set:online_replay=0x1F"` disturbs the second machine: random slow updates and late disc reads. `tools/memdiff.py` names the variables that differ between two memory dumps.
 
