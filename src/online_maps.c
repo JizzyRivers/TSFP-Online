@@ -42,7 +42,8 @@ void online_crypto_blake2b_final(void *ctx, unsigned char *hash);
 
 OnlineMaps online_maps = { MAPS_START };
 struct OnlineMapsFile online_mapsFile = { 0 };
-struct OnlineStore online_store = { "api.xboxhomebrew.store", 80, { 0, 0, 0, 0 } };
+/* the address is for consoles whose DNS server does not answer: one of the two that Cloudflare has for the store, which goes by the Host line */
+struct OnlineStore online_store = { "api.xboxhomebrew.store", 80, { 104, 21, 74, 161 } };
 static union { int align; unsigned char map[SIZE]; char text[SIZE + 1]; } online_mapsData;     /* the map or the answer; an answer has room for a zero behind it */
 static char online_mapsRequest[1024];
 static char online_mapsSent[32];                /* name of the map on its way up */
