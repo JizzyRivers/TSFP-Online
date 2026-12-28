@@ -292,7 +292,7 @@ def write_xbe(program, console=False):
     for i, h in enumerate(heads):
         h[9] = hashlib.sha1(struct.pack("<I", h[4]) + d[h[3]:h[3] + h[4]]).digest(); struct.pack_into("<9I20s", d, free + i * 56, *h)
     if console:
-        cert = u(0x118) - BASE; struct.pack_into("<I", d, cert + 8, CONSOLE_TITLE); d[cert + 0xC:cert + 0x5C] = "TSFP Online test".encode("utf-16le").ljust(80, b"\0")
+        cert = u(0x118) - BASE; struct.pack_into("<I", d, cert + 8, CONSOLE_TITLE); d[cert + 0xC:cert + 0x5C] = "TSFP Online".encode("utf-16le").ljust(80, b"\0")
         struct.pack_into("<I", d, cert + 0x9C, u(cert + 0x9C) | 0xC00001FF)     # may run from the hard disk
     struct.pack_into("<I", d, 0x11C, n + 1); struct.pack_into("<I", d, 0x120, BASE + free); struct.pack_into("<I", d, 0x10C, up(NEW_VA + len(image), 0x20) - BASE)
     return bytes(d)

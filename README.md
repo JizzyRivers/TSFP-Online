@@ -12,6 +12,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 - whole first level played on a real xbox with an xemu on the other end. 41,603 updates, not one difference
 - the newer build on the real xbox too: joined with a room code off the public relay, went direct at 20 ms, 9,242 updates with explosions n an added character, not one difference, n it stayed at normal speed
+- level 1 into level 2 on the real xbox, the spot where it used to freeze. xbox hosted, xemu joined, 29,225 updates over both levels, not one difference, longest wait on the xbox was 60 ms
 - host / join with a room code, player list, ping, says if ur direct or on a relay
 - 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
 - cutscenes play on both, one person skips it n it skips for both
@@ -21,20 +22,24 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 ## what dont, or aint proven yet
 
-- goin from level 1 into level 2 on a **real** xbox. it used to freeze there, the fix works xemu to xemu, the console test is next
-- own server n direct play on a real xbox, same story
-- other levels all start n run in sync for the first few seconds, nobody played em thru
+- two real xboxes together, so far one side was always an xemu
+- own server n direct play on a real xbox. works xemu to xemu, the console test is next
+- the levels after that all start n run in sync for the first few seconds, nobody played em thru
 - the results screen after a level gets skipped
 - somebody drops out, the game sits there for 10 seconds before it gives up
 - u hear sounds from around both players, its a feature now
 - some levels are real tight on memory with the extra characters
 - both of u need the exact same build
 
+## just wanna play
+
+get [proteus](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patch from [releases](https://github.com/JizzyRivers/TSFP-Online/releases). it builds the online version from ur own copy, us retail, unpacked or a `.cci` / `.iso`. no pc stuff needed, the rest down here is for buildin it urself
+
 ## u need
 
 - ur own copy of the game, us retail. nothin from the game is in here n nobody here is gonna send u one
 - a modded xbox, or xemu
-- to build it: windows, python 3.12, git, the xbox sdk with visual c++ 7.1, n the [decomp](https://github.com/nrgst183/timesplitters-fp-xbox-decomp)
+- only to build it: windows, python 3.12, git, the xbox sdk with visual c++ 7.1, n the [decomp](https://github.com/nrgst183/timesplitters-fp-xbox-decomp)
 
 **xemu playin with a real xbox needs `hard_fpu = false` under `[perf]` in its toml**. slower, but without it the two do math different n the game drifts apart. ask me how i know
 
