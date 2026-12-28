@@ -50,6 +50,7 @@ typedef struct OnlineSession {
     int over;                                   /* the last round after which the other console went back to its menus, -1 = none */
     int scene, sceneSkipped;                    /* the scene that runs here, and the last one that the other player skipped; numbers from 1 */
     unsigned char address[4];                   /* of this console, in its own network */
+    int next;                                   /* the level that the story goes on with, once both have chosen again who they are; 0 = none */
 } OnlineSession;
 /* how the consoles find each other: online_route.c */
 enum { ROUTE_STORE, ROUTE_OWN, ROUTE_DIRECT };  /* the public server; a server of the player's own; no server, the console that hosts is one itself: netplay/game/online_host.c */
@@ -69,6 +70,8 @@ void online_sessionOpen(int hosting), online_sessionLeave(void), online_sessionP
 void online_hold(void), online_release(void);   /* while something is changed that the thread of the loading screen uses as well */
 void online_hostPick(int mission, int difficulty), online_hostStart(void), online_beginLevel(void), online_choose(int line, int ready), online_sceneTick(void), online_sayOver(void);
 int  online_ping(void), online_isDirect(void);
+char *online_nameOf(int player), *online_characterOf(int player);
+void online_listHeld(int held);                 /* online_list.c */
 void online_stepLevel(int level), online_stepFinish(void);
 void online_selfTest(unsigned int *out), online_reportDiffer(void), online_reportWrite(void);
 extern OnlineDiffer online_differ[2];

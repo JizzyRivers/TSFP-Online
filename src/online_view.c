@@ -21,6 +21,8 @@ struct {
     int texture;                                /* 0x18 it goes into a texture: that is allowed */
 } online_view = { 0, 0, 0, 0, 0, 0, 0 };
 
+void (*online_viewAfter)(void) = 0;             /* draws over the complete picture; it must not change anything of the game */
+
 /* a story level for two? */
 int online_viewWhole(void)
 {
@@ -78,6 +80,8 @@ void online_viewPassesOver(void)
 
 void online_viewEnd(void)
 {
+    if (online_viewAfter)
+        online_viewAfter();
     if (!online_view.drawing)
         return;
     online_view.drawing = 0;

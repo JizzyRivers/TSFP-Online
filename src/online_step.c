@@ -341,6 +341,8 @@ void online_padRead(Pad *pad, int index)
         pad->buttons = pad->unk0C & ~pad->unk08;
         pad->buttonsPressed = pad->unk08 & ~pad->unk0C;
     }
+    if (index == (online_on ? online_session.localPad : padGetMapping(0)))
+        online_listHeld(pad->unk0C & 0x100);    /* BACK: the game has no use for it */
     if (index == 0 && !online_on)
         online_sessionPoll();
     if (!online_on)

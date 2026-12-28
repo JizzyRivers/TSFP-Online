@@ -1,6 +1,8 @@
-# TSFP-Online
+# timesplitters dx
 
-timesplitters future perfect, the og xbox one, story co-op, over the internet. two xboxes, two couches, one campaign. the game shipped with story co-op on split screen only, so we fixed that 20 years late
+timesplitters future perfect, the og xbox one, w the stuff it shoulda had: **online story co-op** n **shared mapmaker maps**. (used to be called tsfp-online, same thing)
+
+story co-op over the internet: two xboxes, two couches, one campaign. the game shipped with story co-op on split screen only, so we fixed that 20 years late
 
 each of u gets the whole screen. no split screen, no squintin
 
@@ -13,10 +15,12 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - whole first level played on a real xbox with an xemu on the other end. 41,603 updates, not one difference
 - the newer build on the real xbox too: joined with a room code off the public relay, went direct at 20 ms, 9,242 updates with explosions n an added character, not one difference, n it stayed at normal speed
 - level 1 into level 2 on the real xbox, the spot where it used to freeze. xbox hosted, xemu joined, 29,225 updates over both levels, not one difference, longest wait on the xbox was 60 ms
+- same thing again w build 10: level 1, pick new characters, into level 2. direct at 18 ms, 25,733 updates, not one difference
 - host / join with a room code, player list, ping, says if ur direct or on a relay
 - 3 ways to connect: the public relay, ur own relay, or straight to each other with no server
 - cutscenes play on both, one person skips it n it skips for both
-- pick ur character, 6 per level, all from the right time period
+- pick ur character, 6 per level, all from the right time period. u get to pick again before every level
+- hold **back** while playin to see whos on, who theyre playin as n the ping
 - share mapmaker maps right from the game: browse, search, download, upload, vote. uploaded one from a real xbox, pulled it back down n played it
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
@@ -33,7 +37,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 ## just wanna play
 
-get [proteus](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patch from [releases](https://github.com/JizzyRivers/TSFP-Online/releases). it builds the online version from ur own copy, us retail, unpacked or a `.cci` / `.iso`. no pc stuff needed, the rest down here is for buildin it urself
+get [proteus](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patch from [releases](https://github.com/JizzyRivers/timesplitters-dx/releases). it builds the dx version from ur own copy, us retail, unpacked or a `.cci` / `.iso`. no pc stuff needed, the rest down here is for buildin it urself
 
 ## u need
 
@@ -46,7 +50,7 @@ get [proteus](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patc
 ## build it
 
 ```
-git clone --recurse-submodules https://github.com/JizzyRivers/TSFP-Online
+git clone --recurse-submodules https://github.com/JizzyRivers/timesplitters-dx
 ```
 
 copy `config.example.json` to `config.json`, fill in where ur stuff is, then
@@ -78,10 +82,12 @@ story > online co-op. one hosts, reads the code out loud, the other one joins n 
 
 mapmaker > online maps. grab what other people made, it lands in ur normal mapmaker list n u can play it right there. upload one of urs n u get a 6 character code to give out, anybody can load it with that. it shows up in the public list once somebody looked at it
 
-- the maps live on xboxhomebrew.store, u need a network cable n thats it, no account
+- the maps live on xboxhomebrew.store, u need a network cable n thats it, no account needed
 - every map gets checked on the server n again on ur console before the game touches it, cuz the game believes anything a map file tells it
 - maps u made with the regular disc game show up for upload too. it only reads em
-- ur profile name goes on the map. takin one back down works from the console that sent it
+- ur profile name goes on the map. got an account? link ur xbox in [proteus](https://github.com/JizzyRivers/proteus) (white button) n the maps u send go under that insteada
+- sent some before u linked? send the same one again from the same xbox, it keeps its code n moves to ur account
+- takin one back down works from the console that sent it
 
 when somethin goes sideways in co-op theres an `online_report.txt` next to the xbe after a level
 

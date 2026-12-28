@@ -8,7 +8,7 @@ usage: play.py NAME SECONDS [--real] [--script] [--log] [--shots] [--level N] [-
   --route store|own|direct   how they find each other: own = a server at another port, direct = none (a needs exact_direct.toml, which forwards the port)
   --no-profile   the hard disk has no profile of this title yet: the menus begin differently
   --exact a|b|ab   that copy calculates as a real console does (hard_fpu = false: slower)
-  --then     after SECONDS of play, for both: pressa:BUTTONS, pressb:BUTTONS, wait:N, shot, status, skip:SECONDS (the next scene), level:UPDATES, cutb (switches the second one off), poke (makes the games differ), report"""
+  --then     after SECONDS of play, for both: pressa:BUTTONS, pressb:BUTTONS, wait:N, shot, status, skip:SECONDS (the next scene), level:UPDATES, cutb (switches the second one off), poke (makes the games differ), report, hold or hold:a (BACK: the list of players), again:A,B (the characters of the next level, so many lines further down)"""
 import json, os, struct, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from gdbmem import Gdb; from replay import compare
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = sys.argv; name, secs = A[1], int(A[2]); opt = lambda k, d: A[A.index(k) + 1] if k in A else d
@@ -127,6 +127,15 @@ def actions():
                 for i in range(2): d = m.read(base + i * PSIZE + 0x70, 0x58); say(m.tag, i, " ".join(f"{0x70 + 4 * j:x}={v:.7g}" for j, v in enumerate(struct.unpack("<22f", d))))
         elif k == "poke": b.write(0x4E7950, b"\x01\x02\x03\x04"); say("the second game's random numbers were changed")
         elif k == "skip": skip(float(r or 2))
+        elif k == "again":                                                    # the pages between two levels: other characters, lines A,B from where they are
+            if not until("both choose again", lambda: all(m.ints("online_session", 1, CHOOSING)[0] and m.state()[0] == 4 for m in both), 60): [m.shot() for m in both]; return
+            time.sleep(3); [m.shot() for m in both]
+            for m, n in zip(both, r.split(",")):
+                for i in range(int(n)): m.press(8); time.sleep(0.5)
+            [m.shot() for m in both]; b.press(0x80); time.sleep(1.5); [m.shot() for m in both]; a.press(0x80)
+        elif k == "hold":                                                     # BACK for four seconds, on both or only a
+            for m in [a] if r == "a" else both: m.write(m.S["online_testPad"], struct.pack("<II", 0x100, 240))
+            time.sleep(1.5); [m.shot() for m in both]; time.sleep(3)
         elif k == "level": until("both are in the next level", lambda: all(m.ints("online_replay", 9)[8] > int(r) for m in both), 60)
         elif k == "route":
             for m in both: say(m.tag, "connection", struct.unpack("<I40s40s", m.read(m.S["online_route"] + 4, 84)))

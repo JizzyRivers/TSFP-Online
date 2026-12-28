@@ -219,6 +219,7 @@ static void message(np_event *event)
     } else if (event->data[0] == PICK && event->size == sizeof(OnlineStart) && !online_session.hosting) {
         memcpy(&online_session.start, event->data, sizeof(OnlineStart));
         online_session.choosing = online_session.start.mission < 13;
+        online_session.next = 0;
         online_session.ready[0] = online_session.ready[1] = 0;
     } else if (event->data[0] == CHOICE && event->size == 3 && event->data[1] < ONLINE_CHARACTERS) {
         online_session.start.choice[1 - online_session.slot] = event->data[1];
@@ -283,16 +284,20 @@ void online_sessionPoll(void)
 void online_hostPick(int mission, int difficulty)
 {
     OnlineStart *start = &online_session.start;
+    int goesOn = online_session.next && mission == online_session.next;
 
-    memset(start, 0, sizeof(*start));
+    if (!goesOn)         /* else each stays on the line that he had, until he takes another */
+        memset(start, 0, sizeof(*start));
     start->type = PICK;
     start->mission = mission;
     start->difficulty = difficulty;
-    start->choice[1] = 1;
+    if (!goesOn)
+        start->choice[1] = 1;
     online_hold();
     if (online_session.state == ONLINE_CONNECTED && online_np_send(&online_netplayState, online_session.peer, 1, start, sizeof(*start))) {
         online_session.choosing = mission < 13;
         online_session.ready[0] = online_session.ready[1] = 0;
+        online_session.next = 0;
     }
     online_release();
 }
@@ -335,6 +340,7 @@ void online_beginLevel(void)
     online_session.startDue = 0;
     online_session.lost = 0;
     online_session.choosing = 0;
+    online_session.next = 0;
     online_session.over = -1;
     online_session.scene = 0;
     online_session.sceneSkipped = 0;
@@ -486,11 +492,9 @@ void online_storyStep(GameSetup *setup)
             frontVars.missionStep = AFTER + 1;
     }
     if (frontVars.missionStep == AFTER + 1) {
-        if (frontVars.mission < 12) {
-            frontVars.mission++;
-            frontVars.missionStep = 0;
-        } else
-            frontVars.missionStep = MENUS;
+        if (frontVars.mission < 12)             /* by way of the menus: the page with the characters of the next level */
+            online_session.next = frontVars.mission + 1;
+        frontVars.missionStep = MENUS;
     }
     if (frontVars.missionStep == MENUS)
         setup->stage = 101;

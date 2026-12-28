@@ -90,7 +90,9 @@ Direct play works at once in a home network or a VPN. Over the internet the host
 
 `tools/play.py NAME SECONDS` lets two xemu copies play each other, `--real` over the public server, `--route own` or `--route direct` for the others, `--type` with the code (and address) typed on the game's keyboard.
 
-The room page lists the players with their character and ping. After the level is chosen, both choose a character from six of that time (`online_characters` in `online_session.c`; the first two are the game's own pair). `online_characters.c` adds the models that a level does not have. The choice is a line of that list, so in the next level each player gets the same line of the next list. Who skips a scene skips it for both.
+The room page lists the players with their character and ping. After the level is chosen, both choose a character from six of that time (`online_characters` in `online_session.c`; the first two are the game's own pair). `online_characters.c` adds the models that a level does not have. Between two levels both consoles go through the menus to that page again (`online_session.next`), with the line of the last level selected. Who skips a scene skips it for both.
+
+While BACK is held in a level or a scene, `online_list.c` shows the players, their characters and the ping. The game itself does not use that button there. The list is drawn on that console only, after the picture is complete, and changes nothing that the updates read.
 
 One update normally is one frame. A console that needs longer asks for a longer update, up to three frames, and both play it: the speed of the game stays right, at fewer pictures.
 

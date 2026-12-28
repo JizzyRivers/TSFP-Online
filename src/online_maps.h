@@ -25,6 +25,7 @@ typedef struct OnlineMaps {
     char query[24], code[8], typed[32];
     char text[512];                             /* what went wrong, or well */
     OnlineMapLine line[ONLINE_MAP_LINES], one;
+    char account[40];                           /* who the uploads are from, as the game writes it; empty: not linked */
     char about[232];                            /* the text of the one */
     OnlineSave save[ONLINE_SAVES];
 } OnlineMaps;

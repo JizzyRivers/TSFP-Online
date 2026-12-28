@@ -184,6 +184,9 @@ static void fillRoute(Menu *menu)
 
 static char *characterName(int type) { return sub_3D7B0(dword_53A3C8[type].name); }
 
+char *online_nameOf(int player) { return online_session.hello[player].name[0] ? online_session.hello[player].name : player ? "Guest" : "Host"; }
+char *online_characterOf(int player) { return characterName(online_characters[online_session.start.mission % 13][online_session.start.choice[player] % ONLINE_CHARACTERS]); }
+
 /* the list of the players: who is there, how far away, and as whom */
 static void setPlayers(void)
 {
@@ -191,17 +194,19 @@ static void setPlayers(void)
     int i;
 
     for (i = 0; i < 2; i++) {
-        char *name = online_session.hello[i].name;
-
         if (i == online_session.slot)
             strcpy(ping, "you");
         else
             sprintf(ping, "%d ms, %s", online_ping(), online_isDirect() ? "direct" : "relay");
-        out += sprintf(out, "%d.  %s  (%s)%s\n", i + 1, name[0] ? name : i ? "Guest" : "Host", ping, i ? "" : "  host");
+        out += sprintf(out, "%d.  %s  (%s)%s\n", i + 1, online_nameOf(i), ping, i ? "" : "  host");
         if (online_session.choosing)
-            out += sprintf(out, "%s\n", online_session.ready[i] ? characterName(online_characters[online_session.start.mission][online_session.start.choice[i]]) : "is choosing a character...");
+            out += sprintf(out, "%s\n", online_session.ready[i] ? online_characterOf(i) : "is choosing a character...");
     }
-    if (!online_session.choosing)
+    if (online_session.choosing)
+        strcpy(out, "\nHold BACK in the game to see who is playing.");
+    else if (online_session.next)
+        strcpy(out, "\nThe next level...");
+    else
         sprintf(out, "\n%s", online_session.hosting ? "The other player is here!" : "The host is choosing the level.");
 }
 
@@ -326,6 +331,10 @@ static void updatePage(Menu *menu)
     if (online_replay.command) {
         online_sessionOpen(online_replay.command == 1);
         online_replay.command = 0;
+    }
+    if (online_session.hosting && online_session.state == ONLINE_CONNECTED && online_session.next) {
+        online_hostPick(online_session.next, online_session.start.difficulty);
+        return;
     }
     if (online_session.hosting && online_session.state == ONLINE_CONNECTED && online_session.choosing && online_session.ready[0] && online_session.ready[1]) {
         online_hostStart();

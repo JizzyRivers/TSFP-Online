@@ -9,6 +9,7 @@
 #include "storage.h"
 #include "online_http.h"
 #include "online_map.h"
+#include "online_link.h"
 #include "online_maps.h"
 
 #define SIZE 0x8000
@@ -51,6 +52,7 @@ static unsigned char online_mapsOwner[32];
 static int online_mapsLoaded = 0, online_mapsTries = 0;
 static unsigned long online_mapsAgain = 0;       /* when to try once more, or 0 */
 static OnlineFind online_mapsFind;
+static OnlineLink online_mapsLinked;             /* the account of this console, if it has one */
 
 static int number(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | p[3] << 24; }
 
@@ -267,6 +269,27 @@ static void openOld(int open)
         online_kernel_69(&online_mapsLink);
 }
 
+/* the account: read each time, it can be linked or unlinked in between. Without the file everything works as before */
+static void loadLink(void)
+{
+    char text[ONLINE_LINK_SIZE + 1];
+    unsigned long size = 0;
+    void *file;
+
+    openOld(1);
+    file = CreateFileA(ONLINE_LINK_FILE, 0x80000000, 1, 0, 3, 0, 0);
+    if (file != (void *)-1) {
+        if (!ReadFile(file, text, ONLINE_LINK_SIZE, &size, 0))
+            size = 0;
+        CloseHandle(file);
+    }
+    openOld(0);
+    text[size] = 0;
+    online_linkRead(&online_mapsLinked, text);
+    readText(online_maps.account, sizeof(online_maps.account), online_mapsLinked.user);
+    memset(text, 0, sizeof(text));
+}
+
 /* the saves of the game from the disc: another title than this build has on a console, so the game itself does not look there. Only read */
 static void findOld(void)
 {
@@ -430,6 +453,7 @@ static void say(const char *text, int back)
 void online_mapsStart(void)
 {
     loadFile();
+    loadLink();
     online_maps.page = MAPS_START;
     online_maps.job = JOB_NONE;
 }
@@ -521,6 +545,12 @@ static int ask(void)
         out += sprintf(out, "\r\nX-Tsfp-Author: ");
         out = writeUtf(out, g_playerSlots[0].info && g_playerSlots[0].info->name[0] ? g_playerSlots[0].info->name : "Player", 0);
         out += sprintf(out, "\r\n");
+        if (online_mapsLinked.id[0]) {
+            char sign[65];
+
+            online_linkSign(&online_mapsLinked, "tsfp upload", data, size, sign);
+            out += sprintf(out, "X-Tsfp-Key: %s\r\nX-Tsfp-Sign: %s\r\n", online_mapsLinked.id, sign);
+        }
         break;
     case JOB_VOTE:
         strcpy(online_mapsBody, online_maps.vote > 0 ? "+1" : "-1");
@@ -596,7 +626,9 @@ static void refused(void)
         if (online_maps.job == JOB_DELETE)
             forget(online_maps.code);
         sprintf(online_maps.text, "There is no map with the code %s.", online_maps.code);
-    } else if (!strcmp(word, "slow"))
+    } else if (!strcmp(word, "account"))
+        strcpy(online_maps.text, "This Xbox is no longer linked to its account on xboxhomebrew.store. Link it again in Proteus.");
+    else if (!strcmp(word, "slow"))
         strcpy(online_maps.text, "That was too often. Try again later.");
     else
         strcpy(online_maps.text, text[0] ? text : "The store refused that.");

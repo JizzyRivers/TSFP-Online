@@ -21,7 +21,7 @@ MenuDef online_mapsPage[2] = { { fillMaps, updateMaps, 0, 0 }, { fillMaps, updat
 MenuDef online_mapsKeys[1] = { { fillKeys, 0, 0, 0 } };
 static int online_mapsTurn = 0, online_mapsShown = -1, online_mapsAsk = 0, online_mapsWant = 0;        /* Ask: the job that a question is about; Want: JOB_LIST or JOB_INFO, what the keyboard is for */
 static int online_mapsLine[MAPS_KEYS + 1];      /* where the cursor was on each page */
-static char online_mapsHelp[ONLINE_SAVES][64], online_mapsText[640], online_mapsTitle[64];
+static char online_mapsHelp[ONLINE_SAVES][64], online_mapsText[640], online_mapsTitle[64], online_mapsAs[72];
 static char *online_mapsSorts[3] = { "Newest maps", "Best maps", "All maps by name" };
 
 static void click(void)
@@ -388,12 +388,13 @@ static void fillMaps(Menu *menu)
     switch (online_maps.page) {
     case MAPS_START:
         begin(menu, "Online Maps", 65.0f);
+        sprintf(online_mapsAs, online_maps.account[0] ? "Share one of your own as %s" : "Share one of your own and get a code for it", online_maps.account);
         add(online_mapsSorts[0], 0, startChosen, "Maps that other players have made");
         add(online_mapsSorts[1], 1, startChosen, "The ones with the most votes");
         add(online_mapsSorts[2], 2, startChosen, "The whole list");
         add("Search", 3, startChosen, "Look for a word in the name, the player or the text");
         add("Enter a code", 4, startChosen, "Load a map with the code that somebody gave you");
-        add("Upload a map", 5, startChosen, "Share one of your own and get a code for it");
+        add("Upload a map", 5, startChosen, online_mapsAs);
         add("My uploads", 6, startChosen, "The codes of your maps, and take one offline");
         end(menu, online_mapsLine[MAPS_START]);
         break;

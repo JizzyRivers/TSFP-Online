@@ -18,6 +18,9 @@ function put(data, author, more = {}) {
   return map;
 }
 if (folder) for (const f of fs.readdirSync(folder).filter(f => f.endsWith('.raw') && f.startsWith(process.argv[4] || '')).sort()) { const m = put(whole(fs.readFileSync(path.join(folder, f))), 'Jos\u00e9 \u4e2d'); if (!m.code) console.log(f, m.reason); }
+/* the one console that is linked here: the key of LINKING.md in xboxgames-online */
+const LINKED = { PFNY: { secret: '766L9Q2GVDZGJXHJ', user: 'JizzyRivers' } };
+const signed = (id, data) => crypto.createHash('blake2b512').update(`tsfp upload\n${LINKED[id].secret}\n${sum(data)}`).digest('hex').slice(0, 64);
 const good = maps[0] && maps[0].data;
 if (good) for (const trouble of ['cut off', 'too long', 'bad map', 'silent', 'busy once', 'busy', 'not http'])
   maps.push({ ...maps[0], code: code(Buffer.from(trouble)), name: 'Test: ' + trouble, text: 'A long text about this map. '.repeat(8).slice(0, 224), trouble, up: new Map(), tries: 0 });
@@ -40,6 +43,9 @@ http.createServer((q, a) => {
     if (url.pathname === BASE && q.method === 'POST') {
       if (failures.upload++ === 0) return a.writeHead(503).end();           // the first one always: the game has to try again
       if (body.length !== 32768) return no(400, 'size', 'The file has the wrong size');
+      const id = q.headers['x-tsfp-key'];
+      if (id !== undefined && (!LINKED[id] || q.headers['x-tsfp-sign'] !== signed(id, body))) return no(401, 'account', 'This console is not linked');
+      if (id) log.push('signed by ' + LINKED[id].user);
       const old = maps.find(m => m.data.equals(body) && !m.trouble);
       if (old) return say(200, `${old.code}\t${old.state}\n`);
       const m = put(body, decodeURIComponent(escape(q.headers['x-tsfp-author'] || '')), { state: 'pending', owner: q.headers['x-tsfp-owner'] });
