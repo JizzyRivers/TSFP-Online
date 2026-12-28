@@ -333,7 +333,8 @@
     "patch": "patches/online_game.patch",
     "functions": [
      "sub_670C0",
-     "sub_65940"
+     "sub_65940",
+     "sub_65270"
     ]
    },
    {
@@ -436,6 +437,22 @@
     "functions": [
      "sub_158BC0"
     ]
+   },
+   {
+    "file": "src/i/stats.c",
+    "patch": "patches/score_kills.patch",
+    "functions": [
+     "sub_238E00",
+     "sub_239590"
+    ]
+   },
+   {
+    "file": "src/j/checkpoint25.c",
+    "patch": "patches/score_checkpoint.patch",
+    "functions": [
+     "sub_25EF80",
+     "sub_25F010"
+    ]
    }
   ],
   "ours": [
@@ -450,6 +467,7 @@
    "src/online_sound.c",
    "src/online_view.c",
    "src/online_list.c",
+   "src/online_score.c",
    "src/online_sdk.c",
    "src/online_map.c",
    "src/online_link.c",

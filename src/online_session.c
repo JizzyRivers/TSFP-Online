@@ -374,6 +374,8 @@ void online_beginLevel(void)
 int online_trace[24][8] = { { 0 } };
 int online_traced = 0;
 
+void online_scoreStart(void);
+
 void online_note(int what, int stage)
 {
     int *t = online_trace[online_traced++ % 24];
@@ -395,6 +397,7 @@ void online_levelStart(void)
 
     int mission, i;
 
+    online_scoreStart();
     online_note(1, dword_79094C);
     if (online_session.state != ONLINE_PLAYING)
         return;

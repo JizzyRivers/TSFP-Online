@@ -1,5 +1,15 @@
 --- a/src/b/game.c
 +++ b/src/b/game.c
+@@ -277,3 +277,4 @@
+ 
++float online_scoreTime(float seconds);
+ float sub_65270(void)
+ {
+@@ -282,3 +283,3 @@
+     if (byte_7DE455 == 10)
+-        return (dword_7DE45C & 0x10000) ? 4.0f : 1.75f;
++        return (dword_7DE45C & 0x10000) ? 4.0f : online_scoreTime(1.75f);
+     return 3.0f;
 @@ -676,2 +676,3 @@
  /* the next game of the attract mode or of the story: menu, cut-scene before a level, the level, cut-scene after it */
 +void online_storyStep(GameSetup *setup);

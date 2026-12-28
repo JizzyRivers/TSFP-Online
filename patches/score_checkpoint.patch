@@ -1,0 +1,20 @@
+--- a/src/j/checkpoint25.c
++++ b/src/j/checkpoint25.c
+@@ -96,4 +96,5 @@
+ }
+ 
++void online_scoreKeep(void), online_scoreBack(void);
+ void sub_25EF80(int checkpoint)
+ {
+@@ -102,4 +103,5 @@
+     if (rec->unk04 & bit)
+         return;
++    online_scoreKeep();
+     sub_2382A0();
+     sub_25EAD0(&g_players[0], checkpoint, bit, rec);
+@@ -120,4 +122,5 @@
+     if (!rec->unk04)
+         return;
++    online_scoreBack();
+     dword_75F5D4 = rec->checkpoint + 1;
+     sub_25EC70(rec, &g_players[0]);

@@ -78,8 +78,11 @@ void online_viewPassesOver(void)
     hide(0);
 }
 
+void online_scoreDraw(void);
+
 void online_viewEnd(void)
 {
+    online_scoreDraw();
     if (online_viewAfter)
         online_viewAfter();
     if (!online_view.drawing)

@@ -3,6 +3,7 @@ usage: play.py NAME SECONDS [--real] [--script] [--log] [--shots] [--level N] [-
   --real     the server that the game uses by itself; otherwise netplay/server, started here
   --script   both players follow a script (tests), --length N for so many updates of each level; --log compares 16 values after every update
   --soak S  watch the first scene for S seconds and touch nothing  --mission N  the level, without the list  --characters 0,1  lines of the list of characters  --scenes S  the first scene is skipped after S seconds  --load S  how long a level may load
+  --shots-fired  deadly shots, a checkpoint and a restart from it (online_scoreTest)
   --finish N the level is won after N updates
   --discs A,B --builds A,B   the discs in out/ of the two and the builds that are on them
   --route store|own|direct   how they find each other: own = a server at another port, direct = none (a needs exact_direct.toml, which forwards the port)
@@ -94,7 +95,7 @@ def main():
     else: b.write(b.S["online_session"] + 0x40, code); b.write(b.S["online_replay"] + 0x14, struct.pack("<I", 2))
     if not until("both are connected", lambda: a.state()[0] == b.state()[0] == 4, 15): return
     time.sleep(1.5); [m.shot() for m in both]
-    o = (1 if "--script" in A else 0) | (2 if "--log" in A else 0); [m.write(m.S["online_replay"], struct.pack("<I", o)) for m in both]; [m.write(m.S["online_replay"] + 0x28, struct.pack("<I", int(opt("--length", 0)))) for m in both]; [m.write(m.S["online_replay"] + 0x2C, struct.pack("<I", int(opt("--finish", 0)))) for m in both]
+    o = (1 if "--script" in A else 0) | (2 if "--log" in A else 0) | (4 if "--shots-fired" in A else 0); [m.write(m.S["online_replay"], struct.pack("<I", o)) for m in both]; [m.write(m.S["online_replay"] + 0x28, struct.pack("<I", int(opt("--length", 0)))) for m in both]; [m.write(m.S["online_replay"] + 0x2C, struct.pack("<I", int(opt("--finish", 0)))) for m in both]
     a.press(0x80); time.sleep(2)
     for i in range(int(opt("--level", 0))): a.press(8); time.sleep(0.5)
     a.shot(); a.press(0x80); time.sleep(2)
@@ -139,6 +140,10 @@ def actions():
         elif k == "level": until("both are in the next level", lambda: all(m.ints("online_replay", 9)[8] > int(r) for m in both), 60)
         elif k == "route":
             for m in both: say(m.tag, "connection", struct.unpack("<I40s40s", m.read(m.S["online_route"] + 4, 84)))
+        elif k == "score":                                                    # kills and headshots of both players, what the game itself counted, who is ready, the mode
+            for m in both:
+                p = struct.unpack("<I", m.read(0x75CCC0, 4))[0]; own = [struct.unpack("<14f", m.read(p + i * 2508, 56)) if p else [0] * 14 for i in range(2)]
+                say(m.tag, "kills, headshots", m.ints("online_scores", 4), "ready", m.ints("online_scoreReady", 2), "mode", struct.unpack("<i", m.read(0x7DE30C, 4))[0], "the game: kills, hits, head", [[int(o[j]) for j in (0, 9, 13)] for o in own])
         elif k == "trace":
             for m in both:
                 n = m.ints("online_traced", 1)[0]; say(m.tag, "level changes:", n); d = m.read(m.S["online_trace"], 24 * 32)

@@ -11,6 +11,7 @@
 #define RECORDS 16000
 #define SCRIPT 1                                /* options for tests: a made-up player */
 #define LOG    2                                /* keep a record of every update */
+#define SHOTS  4                                /* deadly shots, a checkpoint and a restart from it: online_score.c */
 
 extern Pad g_pads[4];
 extern int dword_7497AC, dword_7B4FAC;
@@ -23,16 +24,18 @@ extern int g_memLevelFree, online_memoryFree;
 void randSeed(unsigned int seed), sub_65470(void);
 void online_cleanStack(void);
 void online_soundReset(int on), online_soundTick(int ticks);
+void online_scorePad(Pad *pad, int index), online_scoreTest(int round, int update);
 
 /* for tools/drive.py: the first 44 bytes are laid out as in online_replay.c */
 struct {
     int options, seed, started, count;          /* 0x00 */
     Record *log;                                /* 0x10 */
-    int command, unused;                        /* 0x14 1: host, 2: join with online_session.typed, as if chosen in the menu */
+    int command, unused;                        /* 0x14 1: host, 2: join with online_session.typed, as if chosen in the menu; 3: a level on one console is won */
     int freePages, updates, slow, length;       /* 0x1C */
     int finish;                                 /* 0x2C tests: the level is won after so many updates of it */
 } online_replay = { 0, 1, 0, 0, 0, 0, 0, 0x7FFFFFFF, 0, 0, 0, 0 };
-struct { int buttons, updates; } online_testPad = { 0, 0 };
+struct { int buttons, updates; } online_testPad[2] = { { 0, 0 }, { 0, 0 } };
+static int online_testSecond = 0;               /* the second controller was used: it stays there */
 
 static np_lockstep online_lock = { 0 };
 static int online_on = 0;                       /* a level runs in step */
@@ -214,6 +217,11 @@ void online_updateEnd(void)
     Record record;
 
     online_sceneTick();
+    if (online_replay.command == 3) {
+        online_replay.command = 0;
+        dword_7DE45C |= 0x8000;
+        sub_67450(0);
+    }
     if (!online_on)
         return;
     online_cleanStack();
@@ -233,6 +241,8 @@ void online_updateEnd(void)
         dword_7DE45C |= 0x8000;
         sub_67450(0);
     }
+    if (online_replay.options & SHOTS)
+        online_scoreTest(online_session.round, online_lock.tick);
     online_stateRecord(&record, online_lock.tick);
     online_recent[record.update & 63] = record;
     keepWords(online_recentWords[record.update & 63]);
@@ -335,9 +345,15 @@ void online_padRead(Pad *pad, int index)
 {
     int i;
 
-    if (index == 0 && online_testPad.updates > 0) {
-        online_testPad.updates--;
-        pad->unk0C |= online_testPad.buttons;
+    if (index == 1 && (online_testSecond || online_testPad[1].updates > 0) && !pad->present) {
+        online_testSecond = 1;
+        pad->present = 1;
+        for (i = 0; i < 7; i++)
+            pad->axis[i] = 128;
+    }
+    if (index < 2 && online_testPad[index].updates > 0) {
+        online_testPad[index].updates--;
+        pad->unk0C |= online_testPad[index].buttons;
         pad->buttons = pad->unk0C & ~pad->unk08;
         pad->buttonsPressed = pad->unk08 & ~pad->unk0C;
     }
@@ -345,8 +361,10 @@ void online_padRead(Pad *pad, int index)
         online_listHeld(pad->unk0C & 0x100);    /* BACK: the game has no use for it */
     if (index == 0 && !online_on)
         online_sessionPoll();
-    if (!online_on)
+    if (!online_on) {
+        online_scorePad(pad, index);
         return;
+    }
     pad->unk34 = online_strength;
     online_raw[index] = *pad;
     if (index == 0 && online_due) {
@@ -370,6 +388,7 @@ void online_padRead(Pad *pad, int index)
         online_padBefore[index] = pad->unk0C;
     pad->buttons = pad->unk0C & ~pad->unk08;
     pad->buttonsPressed = pad->unk08 & ~pad->unk0C;
+    online_scorePad(pad, index);
 }
 
 /* the picture of the loading screen, 60 times a second in a thread of its own */

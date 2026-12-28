@@ -1,0 +1,17 @@
+--- a/src/i/stats.c
++++ b/src/i/stats.c
+@@ -221,6 +221,8 @@
+ 
+ /* who beat chr (0 or chr himself: nobody else) */
++void online_scoreKill(Chr *who, Chr *chr), online_scoreHit(Chr *who, Chr *chr, int part);
+ void sub_238E00(Chr *who, Chr *chr)
+ {
++    online_scoreKill(who, chr);
+     statAdd(1, chr->index, 1.0f);
+     if (who && who != chr) {
+@@ -298,4 +300,5 @@
+ void sub_239590(Chr *a, Chr *b, int kind)
+ {
++    online_scoreHit(a, b, kind);
+     switch (kind) {
+     case 0: case 1: case 2:
