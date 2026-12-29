@@ -22,6 +22,9 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - pick ur character, 6 per level, all from the right time period. u get to pick again before every level
 - hold **back** while playin to see whos on, who theyre playin as n the ping
 - kills, headshots n score for both of u after every level, online n split screen. 100 a kill, 50 more if it was a headshot. restart from a checkpoint n u lose what u got after it. waits for **a** from both, 30 seconds max. xemu to xemu so far, the real xbox test is next
+- level 2 up to n thru the castle gate, on a real xbox w an xemu. that cutscene used to knock the two games apart, now both wait for each others disc
+- friends in the game: see whos on, invite em, they join w no code. messages too, typed or one of the quick ones. story > friends, u gotta link ur xbox in [proteus](https://github.com/JizzyRivers/proteus) first
+- it says when a newer build is out. story > update, n proteus gets it, puts it in n starts the game again. xemu only so far
 - share mapmaker maps right from the game: browse, search, download, upload, vote. uploaded one from a real xbox, pulled it back down n played it
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
@@ -34,6 +37,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - u hear sounds from around both players, its a feature now
 - some levels are real tight on memory with the extra characters
 - both of u need the exact same build
+- voice notes n game nights in the friends pages are in there but nobody tested em yet
 
 ## just wanna play
 
