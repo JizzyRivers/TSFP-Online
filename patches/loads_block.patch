@@ -1,0 +1,24 @@
+--- a/src/c/bg.c
++++ b/src/c/bg.c
+@@ -1652,2 +1652,6 @@
+ /* Finishes the pending read, then requests the first missing block near any player */
++int online_loadDone(int kind, int done);
++void online_loadDrop(int kind);
++extern int online_loadWaits;
++
+ void bgStreamTick(void)
+@@ -1659,3 +1663,3 @@
+     if (dword_7087A8) {
+-        if (streamIsDone(dword_4D96FC)) {
++        if (online_loadDone(1, streamIsDone(dword_4D96FC))) {
+             dword_7087A8 = 0;
+@@ -1701,2 +1705,5 @@
+     if (wait) {
++        if (dword_7087A8)
++            online_loadDrop(1);
++        online_loadWaits++;
+         sub_45AB0();
+@@ -1716,2 +1723,3 @@
+         }
++        online_loadWaits--;
+         sub_45AF0();

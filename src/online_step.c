@@ -5,6 +5,7 @@
 #include "online.h"
 #include "online_session.h"
 #include "online_state.h"
+#include "online_loads.h"
 
 #define DONE 3                                  /* message: I have run all updates of this round and know that you can too */
 #define DIFFER 4                                /* message: OnlineDiffer */
@@ -36,6 +37,11 @@ struct {
 } online_replay = { 0, 1, 0, 0, 0, 0, 0, 0x7FFFFFFF, 0, 0, 0, 0 };
 struct { int buttons, updates; } online_testPad[2] = { { 0, 0 }, { 0, 0 } };
 static int online_testSecond = 0;               /* the second controller was used: it stays there */
+
+#ifdef HUNT                                     /* online_hunt.c */
+int  online_huntStart(int seed);
+void online_huntInput(unsigned char *inputs, int size), online_huntKeep(int update), online_huntCaught(void);
+#endif
 
 static np_lockstep online_lock = { 0 };
 static int online_on = 0;                       /* a level runs in step */
@@ -91,6 +97,9 @@ static void differs(int update)
 
     if (online_differ[0].type)
         return;
+#ifdef HUNT
+    online_huntCaught();
+#endif
     online_session.differs = update;
     if (mine->update == update) {
         online_differ[0].type = DIFFER;
@@ -160,6 +169,7 @@ void online_stepFinish(void)
     online_on = 0;
     online_release();
     online_soundReset(0);
+    online_loadReset(0);
 }
 
 void online_stepLevel(int level)
@@ -169,7 +179,7 @@ void online_stepLevel(int level)
     online_hold();
     online_session.round++;
     online_session.delay = online_np_lockstep_delay(online_np_rtt(&online_netplayState, online_session.peer), 1000 / dword_4E8CEC);
-    online_np_lockstep_start(&online_lock, &online_netplayState, online_session.peer, 10, online_session.delay, online_session.round);
+    online_np_lockstep_start(&online_lock, &online_netplayState, online_session.peer, 11, online_session.delay, online_session.round);
     online_ahead = 0;
     online_due = 0;
     online_stepped = 0;
@@ -185,7 +195,11 @@ void online_stepLevel(int level)
     memset(online_padBefore, 0, sizeof(online_padBefore));
     online_clock = 100000;
     online_soundReset(1);
+    online_loadReset(1);
     seed = online_mix(online_session.start.seed, online_session.round);
+#ifdef HUNT
+    seed = online_huntStart(seed);
+#endif
     byte_7DE49A = (seed & 0xFF) % 3;            /* drawn at random just before */
     randSeed(seed);
     if ((online_replay.options & LOG) && !online_replay.log)
@@ -232,6 +246,7 @@ void online_updateEnd(void)
     online_due = 1;
     if (online_session.lost && !online_leaving) {
         online_leaving = 1;
+        online_loadReset(0);
         sub_65470();                            /* as from the pause menu */
     }
     if (!online_stepped)
@@ -248,6 +263,9 @@ void online_updateEnd(void)
     keepWords(online_recentWords[record.update & 63]);
     if (online_seenLog)
         keepSeen(record.update);
+#ifdef HUNT
+    online_huntKeep(record.update);
+#endif
     if (online_replay.log && online_replay.count < RECORDS)
         online_replay.log[online_replay.count++] = record;
     if (online_replay.updates++ % 64 == 0) {
@@ -296,6 +314,7 @@ static void exchange(Pad *mine)
     i = online_behind - online_asked;
     input[9] = 1 + (i < 0 ? 0 : i > 2 ? 2 : i);
     online_asked += input[9] - 1;
+    input[10] = online_loadSay();
     online_sessionPoll();
     online_np_lockstep_input(&online_lock, input);
     send();
@@ -320,14 +339,19 @@ static void exchange(Pad *mine)
         memset(inputs, 0, sizeof(inputs));
         memcpy(inputs[online_session.slot], input, sizeof(input));
     }
+    if (ready && inputs[online_session.slot][9])        /* 0: the updates before the first input */
+        online_asked -= inputs[online_session.slot][9] - 1;
+#ifdef HUNT
+    if (ready)
+        online_huntInput(inputs[0], sizeof(inputs[0]));
+#endif
     online_nextTicks = 1;
     for (i = 0; i < 2; i++) {
         unpack(&online_now[i], inputs[i]);
+        online_loadHear(i, inputs[i][10]);
         if (inputs[i][9] > online_nextTicks)
             online_nextTicks = inputs[i][9] > 3 ? 3 : inputs[i][9];
     }
-    if (ready && inputs[online_session.slot][9])        /* 0: the updates before the first input */
-        online_asked -= inputs[online_session.slot][9] - 1;
     online_lengths[online_nextTicks]++;
     online_stepped = ready;
 }

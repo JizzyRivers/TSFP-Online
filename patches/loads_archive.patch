@@ -1,0 +1,17 @@
+--- a/src/b/csstream.c
++++ b/src/b/csstream.c
+@@ -34,2 +34,4 @@
+ void  sub_237770(void);
++int online_loadDone(int kind, int done);
++void online_loadDrop(int kind);
+ 
+@@ -82,2 +84,4 @@
+     if (stop) {
++        if (dword_6D7840.state & 12)
++            online_loadDrop(0);
+         if (dword_6D7840.file != -1)
+@@ -129,3 +133,3 @@
+     case 8:
+-        if (streamIsDone(dword_6D7840.file)) {
++        if (online_loadDone(0, streamIsDone(dword_6D7840.file))) {
+             pak = &dword_6D7840.list[dword_6D7870][dword_6D7840.current[dword_6D7870]];

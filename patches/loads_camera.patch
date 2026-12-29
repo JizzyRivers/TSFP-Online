@@ -1,0 +1,31 @@
+--- a/src/b/csanim.c
++++ b/src/b/csanim.c
+@@ -97,2 +97,5 @@
+ 
++int online_loadDone(int kind, int done);
++void online_loadDrop(int kind);
++
+ /* reads the next block into its buffer, when the one that is in it was played */
+@@ -100,3 +103,3 @@
+ {
+-    int i;
++    int i, reading = dword_7DE520[0] || dword_7DE520[1] || dword_7DE520[2] || dword_7DE520[3];
+     CsBlock *block;
+@@ -104,8 +107,9 @@
+         return;
+-    for (i = 0; i < 4; i++) {
+-        if (dword_7DE520[i] && streamIsDone(dword_4D19C8))
++    if (reading && online_loadDone(2, streamIsDone(dword_4D19C8))) {
++        for (i = 0; i < 4; i++)
+             dword_7DE520[i] = 0;
++        reading = 0;
+     }
+     block = &dword_6D7834[dword_7DE540[dword_6D7824]];
+-    if (dword_7BB260.frame > block->frame + block->count && streamIsDone(dword_4D19C8) && dword_6D7820 < dword_6D7818->numBlocks) {
++    if (dword_7BB260.frame > block->frame + block->count && !reading && dword_6D7820 < dword_6D7818->numBlocks) {
+         sub_29850(dword_4D19C8, dword_7DE530 + dword_6D7824 * dword_6D7818->blockSize, dword_6D7820 * dword_6D7818->blockSize, dword_6D7818->blockSize);
+@@ -121,2 +125,4 @@
+     if (dword_4D19C8 != -1) {
++        if (dword_7DE520[0] || dword_7DE520[1] || dword_7DE520[2] || dword_7DE520[3])
++            online_loadDrop(2);
+         streamClose(dword_4D19C8);

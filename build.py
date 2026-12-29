@@ -309,6 +309,8 @@ def write_iso(xbe, disc):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; builds = json.load(open(os.path.join(HERE, "builds.json")))
+    for b in list(builds.values()):             # "like": another build, with flags for some of our files and with more of them
+        if "like" in b: b.update({k: v + b.get("take", []) if k == "take" else v for k, v in builds[b["like"]].items() if k != "ours"}); b["ours"] = [{"file": f, "flags": b["flags"][f]} if type(f) is str and f in b["flags"] else f for f in builds[b["like"]]["ours"]] + b["more"]
     if len(args) != 1 or args[0] not in builds: sys.exit(__doc__ + "\nbuilds: " + ", ".join(builds))
     p = Program(builds[args[0]]); print(f"new section {len(p.image)} bytes; {p.count[0]} calls and {p.count[1]} addresses resolved")
     print(f"checked against the original: {p.audited[1]} references in {p.audited[0]} functions of the files used, all lead to the same place; {len(p.pinned)} variables pinned")

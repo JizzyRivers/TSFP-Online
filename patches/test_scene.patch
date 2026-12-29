@@ -1,0 +1,10 @@
+--- a/src/i/action.c
++++ b/src/i/action.c
+@@ -2605,4 +2605,7 @@
+ 
++void online_huntSceneTick(void);
++
+ void sub_2382A0(void)
+ {
++    online_huntSceneTick();
+     sub_237E70();

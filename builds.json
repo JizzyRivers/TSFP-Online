@@ -460,6 +460,30 @@
     "functions": [
      "sub_3B5530"
     ]
+   },
+   {
+    "file": "src/b/csstream.c",
+    "patch": "patches/loads_archive.patch",
+    "functions": [
+     "sub_61830",
+     "sub_61910"
+    ]
+   },
+   {
+    "file": "src/c/bg.c",
+    "patch": "patches/loads_block.patch",
+    "functions": [
+     "bgStreamTick",
+     "bgRequestBlock"
+    ]
+   },
+   {
+    "file": "src/b/csanim.c",
+    "patch": "patches/loads_camera.patch",
+    "functions": [
+     "sub_60210",
+     "sub_60310"
+    ]
    }
   ],
   "ours": [
@@ -467,6 +491,7 @@
    "src/online_route.c",
    "src/online_report.c",
    "src/online_step.c",
+   "src/online_loads.c",
    "src/online_screens.c",
    "src/online_state.c",
    "src/online_characters.c",
@@ -1259,5 +1284,35 @@
   ],
   "steady": "all",
   "test": true
+ },
+ "hunt": {
+  "like": "online",
+  "flags": {
+   "src/online_step.c": [
+    "/DHUNT"
+   ],
+   "src/online_loads.c": [
+    "/DHUNT"
+   ]
+  },
+  "more": [
+   "src/online_hunt.c"
+  ],
+  "take": [
+   {
+    "file": "src/a/file.c",
+    "patch": "patches/test_disc.patch",
+    "functions": [
+     "streamUpdate"
+    ]
+   },
+   {
+    "file": "src/i/action.c",
+    "patch": "patches/test_scene.patch",
+    "functions": [
+     "sub_2382A0"
+    ]
+   }
+  ]
  }
 }
