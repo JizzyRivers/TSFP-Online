@@ -13,7 +13,7 @@ A build is refused when
 
 ## Building
 
-Windows, Python 3.12, git, the Xbox SDK with Visual C++ 7.1, the decompilation, your `default.xbe` (US retail) and disc image. Copy `config.example.json` to `config.json` and fill it in. Then:
+Windows, Python 3.12, git, the Xbox SDK with Visual C++ 7.1, the decompilation (of 2026-12-27 or newer: `src/fesl` has to be there), your `default.xbe` (US retail) and disc image. Copy `config.example.json` to `config.json` and fill it in. Then:
 
 ```
 python build.py step3          out/step3/default.xbe

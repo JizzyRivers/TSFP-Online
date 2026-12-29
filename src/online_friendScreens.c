@@ -28,11 +28,11 @@ MenuDef online_friendsPage[2] = { { fillFriends, updateFriends, 0, 0 }, { fillFr
 MenuDef online_friendsKeys[1] = { { fillKeys, 0, 0, 0 } };
 static int online_friendsNow = 0, online_friendsTurn = 0;
 static unsigned int online_friendsSum = 0;      /* of what the page shows */
-static int online_friendsLines[FRIENDS_PAGES];  /* where the cursor was on each page */
+static int online_friendsLines[FRIENDS_PAGES];  /* where the cursor was on each page: the id of the line */
 static int online_friendsFrom = 0;              /* the page that a message is written from */
 static int online_friendsAdd = 0;               /* the keyboard is for a name, not for a message */
 static char online_friendsWho[SOCIAL_NAME] = "", online_friendsWhoShown[SOCIAL_NAME] = "";
-static struct { char name[SOCIAL_NAME], shown[SOCIAL_NAME], help[128]; } online_friendsLine[SOCIAL_FRIENDS];
+static struct { char name[SOCIAL_NAME], shown[SOCIAL_NAME], row[96], help[128]; } online_friendsLine[SOCIAL_FRIENDS];
 static struct { char id[9], code[SOCIAL_CODE], text[64]; } online_friendsCall[SOCIAL_CALLS];
 static social_note online_friendsNotes[SOCIAL_NOTES], online_friendsNote;
 static char online_friendsText[640], online_friendsTyped[64], online_friendsStarts[4][64];
@@ -67,6 +67,8 @@ void online_friendsOpen(void)
 {
     click();
     memset(online_friendsLines, 0, sizeof(online_friendsLines));
+    if (online_store.invites)
+        online_friendsLines[FRIENDS_START] = JOIN + online_store.invites - 1;      /* the newest one */
     online_friendsStart();                      /* it may be linked by now */
     go(FRIENDS_START);
 }
@@ -90,13 +92,16 @@ static unsigned int add(unsigned int sum, const void *data, int size)
     return sum;
 }
 
+/* on the line, but it has not answered for a while: the library has forgotten the friends by then, and goes on trying */
+static int isLost(void) { return online_store.state == SOCIAL_ON && online_store.failures > 2; }
+
 static unsigned int addText(unsigned int sum, const char *text) { return add(sum, text, strlen(text) + 1); }
 
 /* everything of the store that the page shows, as one number */
 static unsigned int what(void)
 {
     unsigned int sum = add(2166136261u, &online_store.state, 4);
-    int i, all = online_friendsNow == FRIENDS_LIST, there = 0, running = online_store_running();
+    int i, all = online_friendsNow == FRIENDS_LIST, there = 0, running = online_store_running() + isLost();
 
     sum = add(sum, &running, 4);
     switch (online_friendsNow) {
@@ -216,7 +221,7 @@ static void startChosen(Menu *menu)
     }
     online_friendsLines[FRIENDS_START] = menu->item;
     switch (menu->item) {
-    case START_LIST: online_friendsLines[FRIENDS_LIST] = 0; go(FRIENDS_LIST); break;
+    case START_LIST: online_friendsWho[0] = 0; go(FRIENDS_LIST); break;
     case START_NOTES: online_friendsLines[FRIENDS_NOTES] = 0; go(FRIENDS_NOTES); break;
     case START_ASKS: online_friendsLines[FRIENDS_ASKS] = 0; go(FRIENDS_ASKS); break;
     case START_PLANS: go(FRIENDS_PLANS); break;
@@ -233,7 +238,6 @@ static void startChosen(Menu *menu)
 static void friendChosen(Menu *menu)
 {
     click();
-    online_friendsLines[FRIENDS_LIST] = menu->item;
     online_friendsLines[FRIENDS_ONE] = 0;
     setWho(online_friendsLine[menu->item].name);
     go(FRIENDS_ONE);
@@ -273,7 +277,6 @@ static void dropChosen(Menu *menu)
     click();
     if (menu->item) {
         word("drop", online_friendsWho);
-        online_friendsLines[FRIENDS_LIST] = 0;
     }
     go(menu->item ? FRIENDS_LIST : FRIENDS_ONE);
 }
@@ -370,8 +373,7 @@ static void begin(Menu *menu, char *title)
 
 static void end(Menu *menu, int line)
 {
-    if (line)
-        sub_770E0(menu, line);
+    sub_77110(menu, line);                      /* the first line if there is none with this id */
     sub_771D0(dword_7BB1E8);
     sub_75E70();
 }
@@ -414,8 +416,8 @@ static void fillStart(Menu *menu)
     char name[SOCIAL_NAME], title[64];
     int i, there = 0;
 
-    if (online_store.state != SOCIAL_ON) {
-        message(menu, "Friends",
+    if (online_store.state != SOCIAL_ON || isLost()) {
+        message(menu, "Friends", isLost() ? "xboxhomebrew.store does not answer.\n\nThis Xbox goes on trying by itself." :
             online_store.state == SOCIAL_NOT_LINKED ? "This Xbox is not linked to an account yet.\n\nLink it with Proteus, then the friends you have on xboxhomebrew.store are here too." :
             online_store.state == SOCIAL_REFUSED ? "The store does not know this Xbox any more.\n\nLink it again with Proteus." :
             online_store_running() ? "Connecting..." : "The network could not be started. Is the cable connected?");
@@ -489,7 +491,7 @@ static void setLine(int i, const char *name)
 
 static void fillList(Menu *menu)
 {
-    int i;
+    int i, line = 0;
 
     if (!online_store.count) {
         message(menu, "My friends", "Nobody yet. Add a friend with the name that they have on xboxhomebrew.store.");
@@ -499,9 +501,15 @@ static void fillList(Menu *menu)
     for (i = 0; i < online_store.count; i++) {
         setLine(i, online_store.friends[i].name);
         doing(online_friendsLine[i].help, &online_store.friends[i]);
-        addSmall(online_friendsLine[i].shown, i, friendChosen, online_friendsLine[i].help);
+        if (online_store.friends[i].online == SOCIAL_AWAY)
+            strcpy(online_friendsLine[i].row, online_friendsLine[i].shown);
+        else
+            sprintf(online_friendsLine[i].row, "%s - %.70s", online_friendsLine[i].shown, online_friendsLine[i].help);
+        if (!strcmp(online_friendsLine[i].name, online_friendsWho))
+            line = i;                           /* the order changes when somebody comes or goes */
+        addSmall(online_friendsLine[i].row, i, friendChosen, online_friendsLine[i].help);
     }
-    endList(menu, online_friendsLines[FRIENDS_LIST], online_store.count);
+    endList(menu, line, online_store.count);
 }
 
 static void fillOne(Menu *menu)
@@ -573,7 +581,7 @@ static void fillFriends(Menu *menu)
 {
     int i;
 
-    if (online_store.state != SOCIAL_ON)        /* it went away: that is what the first page says */
+    if (online_store.state != SOCIAL_ON || isLost())        /* it went away: that is what the first page says */
         online_friendsNow = FRIENDS_START;
     online_friendsSum = what();
     switch (online_friendsNow) {
@@ -638,8 +646,11 @@ static void updateFriends(Menu *menu)
     if (online_store.state == SOCIAL_ON)
         online_social_soon(&online_store, online_GetTickCount() + 1000);
     if (online_friendsSum != what()) {
-        if (menu->item >= 0 && menu->item < JOIN)
+        if (menu->item >= 0) {
             online_friendsLines[online_friendsNow] = menu->item;
+            if (online_friendsNow == FRIENDS_LIST && menu->item < SOCIAL_FRIENDS)
+                strcpy(online_friendsWho, online_friendsLine[menu->item].name);
+        }
         show();
     }
 }
