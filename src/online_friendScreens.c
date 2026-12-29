@@ -373,7 +373,14 @@ static void begin(Menu *menu, char *title)
 
 static void end(Menu *menu, int line)
 {
-    sub_77110(menu, line);                      /* the first line if there is none with this id */
+    MenuItem *item;
+
+    for (item = menu->items; item && item->id != line; item = item->next)
+        ;
+    if (item)
+        sub_77110(menu, line);
+    else
+        sub_770E0(menu, 0);                     /* that line is not there now: the first one that can be chosen. Without this there is no cursor at all */
     sub_771D0(dword_7BB1E8);
     sub_75E70();
 }
