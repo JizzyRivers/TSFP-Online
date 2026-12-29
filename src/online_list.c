@@ -72,6 +72,8 @@ static void draw(void)
     textSetFont(style);
 }
 
+int online_listShown(void) { return online_listOn && online_session.state == ONLINE_PLAYING && dword_79094C <= 100; }
+
 void online_listHeld(int held)
 {
     online_listOn = held != 0;

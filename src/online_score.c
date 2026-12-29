@@ -23,9 +23,8 @@
 #define QUIET  0x5F5F5F7F
 #define YELLOW 0x7F6A107F
 
-typedef struct Count { int kills, headshots; } Count;
-Count online_scores[2] = { { 0, 0 } };
-static Count online_scoresKept[2] = { { 0, 0 } };       /* at the last checkpoint */
+OnlineCount online_scores[2] = { { 0, 0 } };
+static OnlineCount online_scoresKept[2] = { { 0, 0 } };       /* at the last checkpoint */
 static struct { Chr *chr; int tick; } online_scoreHead[2] = { { 0, 0 } };       /* whose head each player has just hit */
 int online_scoreReady[2] = { 0, 0 };
 static int online_scoreHeld[4] = { 0, 0, 0, 0 };        /* buttons that are down: only a new press counts */
@@ -116,7 +115,7 @@ void online_scoreTest(int round, int update)
     }
 }
 
-static int points(int player) { return online_scores[player].kills * PER_KILL + online_scores[player].headshots * PER_HEADSHOT; }
+int online_scorePoints(int player) { return online_scores[player].kills * PER_KILL + online_scores[player].headshots * PER_HEADSHOT; }
 
 /* how long the end of a won level lasts. The picture gets darker by the share of it that is over */
 float online_scoreTime(float seconds)
@@ -190,10 +189,10 @@ void online_scoreDraw(void)
         right(x[j + 1], y, online_scoreHeads[j], QUIET);
     y += high * 1.5f;
     for (i = 0; i < 2; i++) {
-        colour = points(i) > points(1 - i) ? YELLOW : WHITE;
+        colour = online_scorePoints(i) > online_scorePoints(1 - i) ? YELLOW : WHITE;
         value[0] = online_scores[i].kills;
         value[1] = online_scores[i].headshots;
-        value[2] = points(i);
+        value[2] = online_scorePoints(i);
         sprintf(text, "%d.  %.31s", i + 1, nameOf(i));
         left(x[0], y, text, colour);
         for (j = 0; j < 3; j++) {

@@ -106,3 +106,11 @@ A real console and xemu calculate differently in three ways:
 - Numbers of more than 24 bits (whole numbers, doubles) are cut off *before* a calculation by xemu's fast mode. This can only be switched off in xemu: `[perf] hard_fpu = false`, slower. **An xemu that plays with a console needs it**; `Play on PC.bat` has it, tests have `play.py --exact ab`.
 
 `"noise": true` disturbs the last bits of sines for a test. `src/online_clean.c` clears all memory at the start (`/DJUNK=n`: fills it with numbers for a test; no difference found). `src/online_report.c` compares how both consoles calculate, names what differed on the screen, and writes `online_report.txt` beside the executable on a hard disk after every level, with the differing words of the players and views.
+
+## Friends and messages
+
+`src/online_friends.c` keeps the store on the line (`netplay/game/online_store.c`), tells friends where this console is, sends in the result of a level that was won online, and draws the small box at the top. `src/online_friendScreens.c` is the pages behind "Friends" on the Story page. Only a console that is linked with Proteus uses any of it.
+
+- It runs from the first time the Story page opens. `patches/friends_net.patch` stops it when the game starts its own network (System Link): only one of the two can be up.
+- All of it is called when the picture is complete, so it never touches the updates that both consoles play in step.
+- The store knows a level by its number, 1 to 13. Both consoles make the same id for the result from the room's code, the seed and the round.

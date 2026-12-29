@@ -72,6 +72,9 @@ void online_hostPick(int mission, int difficulty), online_hostStart(void), onlin
 int  online_ping(void), online_isDirect(void);
 char *online_nameOf(int player), *online_characterOf(int player);
 void online_listHeld(int held);                 /* online_list.c */
+typedef struct OnlineCount { int kills, headshots; } OnlineCount;
+extern OnlineCount online_scores[2];            /* online_score.c: of the level that runs */
+int  online_scorePoints(int player), online_scoreShown(void);
 void online_stepLevel(int level), online_stepFinish(void);
 void online_selfTest(unsigned int *out), online_reportDiffer(void), online_reportWrite(void);
 extern OnlineDiffer online_differ[2];

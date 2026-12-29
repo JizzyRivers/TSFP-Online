@@ -13,6 +13,7 @@
 #include "level.h"
 #include "online.h"
 #include "online_session.h"
+#include "online_friends.h"
 
 extern MenuDef off_5238E0[1];                   /* the list of the story levels */
 extern struct { int options, seed, started, count, log, command; } online_replay;
@@ -20,15 +21,15 @@ void sub_71730(void *item, int help);
 Menu *sub_7D090(Menu *parent, char *text, int max, float width, int *value, int flags, void *done, void *cancel);
 
 extern MenuDef off_5238D0[1];                   /* the difficulties */
-static void fillPage(Menu *menu), updatePage(Menu *menu), fillCode(Menu *menu), fillStory(Menu *menu), fillCharacters(Menu *menu), fillRoute(Menu *menu), fillAddress(Menu *menu);
-MenuDef online_storyPage[1] = { { fillStory, 0, 0, 0 } };
+static void fillPage(Menu *menu), updatePage(Menu *menu), fillCode(Menu *menu), fillStory(Menu *menu), fillCharacters(Menu *menu), fillRoute(Menu *menu), fillAddress(Menu *menu), updateStory(Menu *menu);
+MenuDef online_storyPage[1] = { { fillStory, updateStory, 0, 0 } };
 MenuDef online_characterPage[2] = { { fillCharacters, updatePage, 0, 0 }, { fillCharacters, updatePage, 0, 0 } };
 MenuDef online_page[2] = { { fillPage, updatePage, 0, 0 }, { fillPage, updatePage, 0, 0 } };    /* the same twice: a page that is open is not filled again */
 MenuDef online_codePage[1] = { { fillCode, 0, 0, 0 } };
 MenuDef online_routePage[1] = { { fillRoute, 0, 0, 0 } };
 MenuDef online_addressPage[1] = { { fillAddress, 0, 0, 0 } };
 static char online_address[ONLINE_ADDRESS] = "";       /* what is typed: the own server, or the console to join */
-static char online_routeText[64] = "";
+static char online_routeText[64] = "", online_friendsItem[32] = "";
 static char *online_help[3] = {
     "Room codes over the public server. Straight to the other console if the routers allow it, otherwise through the server",
     "The same over a server that you or a friend runs. Both players need the same address",
@@ -60,7 +61,7 @@ static int what(void)
 
 static int isOurs(int def)
 {
-    return def == (int)&online_page[0] || def == (int)&online_page[1] || def == (int)online_codePage || def == (int)online_routePage || def == (int)online_addressPage || def == (int)&online_characterPage[0] || def == (int)&online_characterPage[1] ||
+    return online_friendsIsPage(def) || def == (int)&online_page[0] || def == (int)&online_page[1] || def == (int)online_codePage || def == (int)online_routePage || def == (int)online_addressPage || def == (int)&online_characterPage[0] || def == (int)&online_characterPage[1] ||
            online_session.state != ONLINE_OFF && (def == (int)off_5238E0 || def == (int)off_5238D0);
 }
 
@@ -78,6 +79,10 @@ static void refill(void)
     while (list[0] && isOurs(list[list[0]]))
         list[0]--;
 }
+
+void online_pageShow(void) { refill(); }
+void online_pageOpen(void) { online_routeLoad(); online_players = dword_5236C4; refill(); }
+static void friends(Menu *menu) { online_friendsOpen(); }
 
 static void host(Menu *menu) { click(); online_sessionOpen(1); refill(); }
 static void join(Menu *menu) { click(); sub_79B70(ROOT, online_route.kind == ROUTE_DIRECT ? online_addressPage : online_codePage); }
@@ -260,6 +265,10 @@ static void fillPage(Menu *menu)
             sub_79D60("Another character", 0, 0, 0.0f, again, 0);
         else if (state == ONLINE_CONNECTED && online_session.hosting)
             sub_79D60("Choose a level", 0, 0, 0.0f, levels, 0);
+        else if (state == ONLINE_WAIT && online_session.hosting && online_route.kind == ROUTE_STORE && online_store.state == SOCIAL_ON) {
+            sub_79D60("Invite a friend", 0, 0, 0.0f, friends, 0);
+            sub_71730(sub_71630(), (int)"Sends the code to somebody who is in the game now");
+        }
         sub_79D60(state == ONLINE_FAILED ? "OK" : "Leave", 1, 0, 0.0f, leave, 0);
     }
     sub_771D0(dword_7BB1E8);
@@ -353,11 +362,14 @@ static void updatePage(Menu *menu)
 }
 
 static void story(Menu *menu) { click(); sub_79B70(ROOT, off_5238E0); }
-static void online(Menu *menu) { click(); online_routeLoad(); online_players = dword_5236C4; refill(); }
+static void online(Menu *menu) { click(); online_pageOpen(); }
 static int storyBack(Menu *menu) { sub_7A7A0(menu); return 0; }
+
+static void updateStory(Menu *menu) { online_friendsLabel(online_friendsItem); }
 
 static void fillStory(Menu *menu)
 {
+    online_friendsStart();
     sub_75B70(0xA000, sub_3D7B0(1030), 65.0f, 0, storyBack);
     menu->unk218 = 9;
     sub_71B10(1, 2.0f, 1, 1);
@@ -366,6 +378,9 @@ static void fillStory(Menu *menu)
     sub_71730(sub_71630(), (int)sub_3D7B0(5794));
     sub_79D60("Online Co-op", 1, 0, 0.0f, online, 0);
     sub_71730(sub_71630(), (int)"Play the story with a friend on another Xbox");
+    online_friendsLabel(online_friendsItem);
+    sub_79D60(online_friendsItem, 2, 0, 0.0f, friends, 0);
+    sub_71730(sub_71630(), (int)"Who is playing, invites and messages, with your account on xboxhomebrew.store");
     sub_771D0(dword_7BB1E8);
     sub_75E70();
 }

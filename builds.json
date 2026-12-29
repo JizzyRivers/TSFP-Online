@@ -453,6 +453,13 @@
      "sub_25EF80",
      "sub_25F010"
     ]
+   },
+   {
+    "file": "src/fesl/netconn.c",
+    "patch": "patches/friends_net.patch",
+    "functions": [
+     "sub_3B5530"
+    ]
    }
   ],
   "ours": [
@@ -473,6 +480,8 @@
    "src/online_link.c",
    "src/online_maps.c",
    "src/online_mapScreens.c",
+   "src/online_friends.c",
+   "src/online_friendScreens.c",
    {
     "file": "src/online_http.c",
     "net": true,
@@ -480,6 +489,11 @@
    },
    {
     "file": "netplay/game/online_net.c",
+    "net": true,
+    "outside": true
+   },
+   {
+    "file": "netplay/game/online_store.c",
     "net": true,
     "outside": true
    },

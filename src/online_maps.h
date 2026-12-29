@@ -31,7 +31,7 @@ typedef struct OnlineMaps {
 } OnlineMaps;
 extern OnlineMaps online_maps;
 extern struct OnlineMapsFile { int magic; unsigned char secret[32]; int count; OnlineMine mine[ONLINE_MINE]; } online_mapsFile;
-extern struct OnlineStore { char name[40]; int port; unsigned char address[4]; } online_store;
+extern struct OnlineStore { char name[40]; int port; unsigned char address[4]; } online_mapsStore;
 
 void online_mapsStart(void);                    /* the first page: the network, the file */
 void online_mapsClose(void);
@@ -41,5 +41,8 @@ void online_mapsStop(void);                     /* B while waiting */
 void online_mapsSaves(void);                    /* looks for the maps on the hard disk */
 void online_mapsSend(int save);
 void online_mapsPlay(void);                     /* the map that came becomes the one of the MapMaker's menu */
+void online_mapsLinkText(char *text);           /* the file of the linked account, ONLINE_LINK_SIZE and a zero; empty: none */
+void online_textRead(char *out, int room, const char *text);    /* UTF-8 up to a tab or the end of the line, in the letters of the game and without its codes */
+char *online_textWrite(char *out, const char *text, int web);   /* and back, up to twice as long; web: as part of an address */
 void online_mapsOpen(void);                     /* the screens */
 #endif

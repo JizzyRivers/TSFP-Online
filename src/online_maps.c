@@ -44,7 +44,7 @@ void online_crypto_blake2b_final(void *ctx, unsigned char *hash);
 OnlineMaps online_maps = { MAPS_START };
 struct OnlineMapsFile online_mapsFile = { 0 };
 /* the address is for consoles whose DNS server does not answer: one of the two that Cloudflare has for the store, which goes by the Host line */
-struct OnlineStore online_store = { "api.xboxhomebrew.store", 80, { 104, 21, 74, 161 } };
+struct OnlineStore online_mapsStore = { "api.xboxhomebrew.store", 80, { 104, 21, 74, 161 } };
 static union { int align; unsigned char map[SIZE]; char text[SIZE + 1]; } online_mapsData;     /* the map or the answer; an answer has room for a zero behind it */
 static char online_mapsRequest[1024];
 static char online_mapsSent[32];                /* name of the map on its way up */
@@ -66,7 +66,7 @@ static void put(char *out, const char *text, int room)
 /* ---- texts ---- */
 
 /* UTF-8 up to a tab or the end of the line, as the game writes it: Latin-1, and nothing that is a code */
-static void readText(char *out, int room, const char *text)
+void online_textRead(char *out, int room, const char *text)
 {
     while (*text && *text != '\t' && *text != '\n' && *text != '\r' && room > 1) {
         unsigned char c = *text++;
@@ -88,7 +88,7 @@ static void readText(char *out, int room, const char *text)
 }
 
 /* Latin-1 as UTF-8; web: as part of an address, everything but letters and digits as %XX. Returns the end */
-static char *writeUtf(char *out, const char *text, int web)
+char *online_textWrite(char *out, const char *text, int web)
 {
     for (; *text; text++) {
         unsigned char bytes[2], c = *text;
@@ -162,8 +162,8 @@ static int readLine(OnlineMapLine *line, const char *text)
 {
     if (!readCode(line->code, column(text, 0)))
         return 0;
-    readText(line->name, sizeof(line->name), column(text, 1));
-    readText(line->author, sizeof(line->author), column(text, 2));
+    online_textRead(line->name, sizeof(line->name), column(text, 1));
+    online_textRead(line->author, sizeof(line->author), column(text, 2));
     if (!line->name[0])
         strcpy(line->name, "No name");
     line->up = value(column(text, 5));
@@ -269,10 +269,9 @@ static void openOld(int open)
         online_kernel_69(&online_mapsLink);
 }
 
-/* the account: read each time, it can be linked or unlinked in between. Without the file everything works as before */
-static void loadLink(void)
+/* the file of the account, or an empty text */
+void online_mapsLinkText(char *text)
 {
-    char text[ONLINE_LINK_SIZE + 1];
     unsigned long size = 0;
     void *file;
 
@@ -285,8 +284,16 @@ static void loadLink(void)
     }
     openOld(0);
     text[size] = 0;
+}
+
+/* the account: read each time, it can be linked or unlinked in between. Without the file everything works as before */
+static void loadLink(void)
+{
+    char text[ONLINE_LINK_SIZE + 1];
+
+    online_mapsLinkText(text);
     online_linkRead(&online_mapsLinked, text);
-    readText(online_maps.account, sizeof(online_maps.account), online_mapsLinked.user);
+    online_textRead(online_maps.account, sizeof(online_maps.account), online_mapsLinked.user);
     memset(text, 0, sizeof(text));
 }
 
@@ -516,7 +523,7 @@ static int ask(void)
     switch (online_maps.job) {
     case JOB_LIST:
         out += sprintf(out, "?sort=%s&page=%d&q=", online_mapsSort[online_maps.sort], online_maps.number);
-        out = writeUtf(out, online_maps.query, 1);
+        out = online_textWrite(out, online_maps.query, 1);
         break;
     case JOB_INFO:
         out += sprintf(out, "/%s/info", online_maps.code);
@@ -534,7 +541,7 @@ static int ask(void)
         out += sprintf(out, "/%s/delete", online_maps.code);
         break;
     }
-    out += sprintf(out, " HTTP/1.0\r\nHost: %s\r\nUser-Agent: TSFP-Online\r\nConnection: close\r\n", online_store.name);
+    out += sprintf(out, " HTTP/1.0\r\nHost: %s\r\nUser-Agent: TSFP-Online\r\nConnection: close\r\n", online_mapsStore.name);
     switch (online_maps.job) {
     case JOB_SEND:
         data = online_mapsData.map;
@@ -543,7 +550,7 @@ static int ask(void)
         out += sprintf(out, "Content-Type: application/octet-stream\r\nX-Tsfp-Owner: ");
         out = writeHex(out, online_mapsOwner, 32);
         out += sprintf(out, "\r\nX-Tsfp-Author: ");
-        out = writeUtf(out, g_playerSlots[0].info && g_playerSlots[0].info->name[0] ? g_playerSlots[0].info->name : "Player", 0);
+        out = online_textWrite(out, g_playerSlots[0].info && g_playerSlots[0].info->name[0] ? g_playerSlots[0].info->name : "Player", 0);
         out += sprintf(out, "\r\n");
         if (online_mapsLinked.id[0]) {
             char sign[65];
@@ -616,8 +623,8 @@ static void refused(void)
 {
     char word[16], text[200];
 
-    readText(word, sizeof(word), column(online_mapsData.text, 1));
-    readText(text, sizeof(text), column(online_mapsData.text, 2));
+    online_textRead(word, sizeof(word), column(online_mapsData.text, 1));
+    online_textRead(text, sizeof(text), column(online_mapsData.text, 2));
     if (memcmp(online_mapsData.text, "error\t", 6))
         sprintf(online_maps.text, "The map store does not answer as it should (%d). Try again later.", online_http.status);
     else if (!strcmp(word, "invalid"))
@@ -672,7 +679,7 @@ static void finished(void)
             say("The map store does not answer as it should. Try again later.", online_maps.back);
             break;
         }
-        readText(online_maps.about, sizeof(online_maps.about), column(line, 13));
+        online_textRead(online_maps.about, sizeof(online_maps.about), column(line, 13));
         online_maps.page = MAPS_ONE;
         break;
     case JOB_GET:
@@ -727,7 +734,7 @@ void online_mapsPoll(void)
         return;
     if (!online_maps.sent) {
         static char *online_mapsWhy[6] = { "", "", "No network cable is connected.", "The console got no address from the router.", "The map store was not found.", "The network could not be started." };
-        int net = online_httpNet(online_store.name, online_store.port, online_store.address);
+        int net = online_httpNet(online_mapsStore.name, online_mapsStore.port, online_mapsStore.address);
 
         if (net > 1)
             say(online_mapsWhy[net], online_maps.back);
