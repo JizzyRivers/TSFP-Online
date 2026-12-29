@@ -507,6 +507,12 @@
    "src/online_mapScreens.c",
    "src/online_friends.c",
    "src/online_friendScreens.c",
+   "src/online_update.c",
+   {
+    "file": "src/online_latest.c",
+    "net": true,
+    "outside": true
+   },
    {
     "file": "src/online_http.c",
     "net": true,

@@ -117,7 +117,7 @@ static char *errorText(int error)
 {
     switch (error) {
     case NP_ERROR_VERSION:
-    case NP_ERROR_BUILD:      return "The other console has another version of this game.";
+    case NP_ERROR_BUILD:      return "The other console has another version of this game. Both need the newest one.";
     case NP_ERROR_TITLE:
     case NP_ERROR_BAD_CODE:   return "There is no room with this code.";
     case NP_ERROR_FULL:       return "Somebody is already playing in this room.";

@@ -14,6 +14,7 @@
 #include "online.h"
 #include "online_session.h"
 #include "online_friends.h"
+#include "online_update.h"
 
 extern MenuDef off_5238E0[1];                   /* the list of the story levels */
 extern struct { int options, seed, started, count, log, command; } online_replay;
@@ -22,7 +23,7 @@ Menu *sub_7D090(Menu *parent, char *text, int max, float width, int *value, int 
 
 extern MenuDef off_5238D0[1];                   /* the difficulties */
 static void fillPage(Menu *menu), updatePage(Menu *menu), fillCode(Menu *menu), fillStory(Menu *menu), fillCharacters(Menu *menu), fillRoute(Menu *menu), fillAddress(Menu *menu), updateStory(Menu *menu);
-MenuDef online_storyPage[1] = { { fillStory, updateStory, 0, 0 } };
+MenuDef online_storyPage[2] = { { fillStory, updateStory, 0, 0 }, { fillStory, updateStory, 0, 0 } };
 MenuDef online_characterPage[2] = { { fillCharacters, updatePage, 0, 0 }, { fillCharacters, updatePage, 0, 0 } };
 MenuDef online_page[2] = { { fillPage, updatePage, 0, 0 }, { fillPage, updatePage, 0, 0 } };    /* the same twice: a page that is open is not filled again */
 MenuDef online_codePage[1] = { { fillCode, 0, 0, 0 } };
@@ -52,6 +53,8 @@ static void click(void)
     request.id = 3358;
     sub_45820(&request);
 }
+
+static char online_updateItem[48] = "";
 
 /* everything that the page shows, as one number */
 static int what(void)
@@ -365,7 +368,21 @@ static void story(Menu *menu) { click(); sub_79B70(ROOT, off_5238E0); }
 static void online(Menu *menu) { click(); online_pageOpen(); }
 static int storyBack(Menu *menu) { sub_7A7A0(menu); return 0; }
 
-static void updateStory(Menu *menu) { online_friendsLabel(online_friendsItem); }
+/* the news came while the page was open: it is shown anew */
+static void updateStory(Menu *menu)
+{
+    int *list;
+
+    online_friendsLabel(online_friendsItem);
+    if (online_updateNew[0] && !online_updateItem[0]) {
+        sub_79B70(ROOT, &online_storyPage[menu->def == &online_storyPage[0]]);
+        list = (int *)dword_7BA260[dword_7BA9E0].unk04;
+        while (list[0] && (list[list[0]] == (int)&online_storyPage[0] || list[list[0]] == (int)&online_storyPage[1]))
+            list[0]--;
+    }
+}
+
+static void update(Menu *menu) { online_updateOpen(); }
 
 static void fillStory(Menu *menu)
 {
@@ -381,6 +398,11 @@ static void fillStory(Menu *menu)
     online_friendsLabel(online_friendsItem);
     sub_79D60(online_friendsItem, 2, 0, 0.0f, friends, 0);
     sub_71730(sub_71630(), (int)"Who is playing, invites and messages, with your account on xboxhomebrew.store");
+    if (online_updateNew[0]) {
+        online_updateLabel(online_updateItem);
+        sub_79D60(online_updateItem, 3, 0, 0.0f, update, 0);
+        sub_71730(sub_71630(), (int)"There is a newer version of this game");
+    }
     sub_771D0(dword_7BB1E8);
     sub_75E70();
 }

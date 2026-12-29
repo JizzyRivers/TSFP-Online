@@ -2,7 +2,7 @@
 +++ b/src/fesl/netconn.c
 @@ -245,4 +245,5 @@
  
-+void online_friendsStop(void);
++void online_friendsStop(void), online_updateStop(void);
  int sub_3B5530(const char *options)
  {
      FeslNet *net = g_net;
@@ -10,6 +10,6 @@
          keys = strtol(text + 8, 0, 10);
      if (net)
          return -1;
-+    online_friendsStop();                       /* only one of the two networks at a time */
++    online_friendsStop(), online_updateStop();  /* only one of the two networks at a time */
      net = sub_3ABC20(sizeof(*net));
      if (net == 0)

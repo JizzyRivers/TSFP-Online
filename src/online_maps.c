@@ -269,22 +269,26 @@ static void openOld(int open)
         online_kernel_69(&online_mapsLink);
 }
 
-/* the file of the account, or an empty text */
-void online_mapsLinkText(char *text)
+/* a small file of the drive that the game does not know, as a text: at most room letters and the 0. How many came */
+int online_mapsText(char *name, char *text, int room)
 {
     unsigned long size = 0;
     void *file;
 
     openOld(1);
-    file = CreateFileA(ONLINE_LINK_FILE, 0x80000000, 1, 0, 3, 0, 0);
+    file = CreateFileA(name, 0x80000000, 1, 0, 3, 0, 0);
     if (file != (void *)-1) {
-        if (!ReadFile(file, text, ONLINE_LINK_SIZE, &size, 0))
+        if (!ReadFile(file, text, room, &size, 0))
             size = 0;
         CloseHandle(file);
     }
     openOld(0);
     text[size] = 0;
+    return size;
 }
+
+/* the file of the account, or an empty text */
+void online_mapsLinkText(char *text) { online_mapsText(ONLINE_LINK_FILE, text, ONLINE_LINK_SIZE); }
 
 /* the account: read each time, it can be linked or unlinked in between. Without the file everything works as before */
 static void loadLink(void)

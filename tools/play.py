@@ -18,6 +18,7 @@ t0 = time.time(); now = lambda: round(time.time() - t0, 1)
 def say(*a): print(now(), *a, flush=True)
 class Machine:
     def __init__(s, tag, n, iso):
+        assert os.path.exists(os.path.join(HERE, "private", "xemu" + str(n or ""), "xemu.toml")), "no such xemu folder: it would open its first-run wizard"
         s.tag, s.port = tag, 12400 + (n or 1); s.S = json.load(open(os.path.join(HERE, "out", opt("--builds", "online,online").split(",")[tag == "b"], "symbols.json"))); s.x = subprocess.Popen(["D:/xemu/xemu.exe", "-dvd_path", os.path.join(HERE, "out", iso + ".iso"), "-config_path", os.path.join(HERE, "private", "xemu" + str(n or ""), ("exact_direct.toml" if tag == "a" and opt("--route", "store") == "direct" else "exact.toml") if tag in opt("--exact", "") else "xemu.toml"), "-gdb", f"tcp:127.0.0.1:{s.port}"], cwd="D:/xemu", stdout=open(os.path.join(HERE, "out", "logs", f"xemu-{tag}.txt"), "w"), stderr=subprocess.STDOUT)
     def read(s, at, n):
         g = Gdb(s.port)

@@ -113,6 +113,8 @@ A real console and xemu calculate differently in three ways:
 
 `src/online_friends.c` keeps the store on the line (`netplay/game/online_store.c`), tells friends where this console is, sends in the result of a level that was won online, and draws the small box at the top. `src/online_friendScreens.c` is the pages behind "Friends" on the Story page. Only a console that is linked with Proteus uses any of it.
 
+`src/online_update.c` asks the store once, in the menus, for the newest build (`src/online_latest.c`, a plain list of names and versions). When it is newer than `ONLINE_BUILD` the small box says so and the Story page gets the line "Update to build N". The game does not replace itself: the list is no proof of anything, and a player may have other patches in the same file. It restarts the console into Proteus with a note in the launch data, and Proteus gets the build over https, puts it in and starts the game again. `ONLINE_BUILD` has to be the version in `recomp.ini` and the tag of the release.
+
 - It runs from the first time the Story page opens. `patches/friends_net.patch` stops it when the game starts its own network (System Link): only one of the two can be up.
 - All of it is called when the picture is complete, so it never touches the updates that both consoles play in step.
 - The store knows a level by its number, 1 to 13. Both consoles make the same id for the result from the room's code, the seed and the round.
