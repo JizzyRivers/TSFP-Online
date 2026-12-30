@@ -25,7 +25,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - level 2 up to n thru the castle gate, on a real xbox w an xemu. that cutscene used to knock the two games apart, now both wait for each others disc
 - friends in the game: see whos on, invite em, they join w no code. messages too, typed or one of the quick ones. story > friends, u gotta link ur xbox in [proteus](https://github.com/JizzyRivers/proteus) first
 - it says when a newer build is out. story > update, n proteus gets it, puts it in n starts the game again. xemu only so far
-- share mapmaker maps right from the game: browse, search, download, upload, vote. uploaded one from a real xbox, pulled it back down n played it
+- share mapmaker maps right from the game: browse, search, download, upload, vote. theres over 100 community maps on there. uploaded one from a real xbox, pulled it back down n played it
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
 ## what dont, or aint proven yet
