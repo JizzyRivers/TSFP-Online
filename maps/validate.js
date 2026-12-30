@@ -16,7 +16,7 @@
    of its own) are spaces, so there is no tab or new line in it; escape it for HTML all the same. modes: bit n is set when
    mode n, 1 to 14, of the MapMaker's list can be played on the map. No dependencies, no state, does not throw. */
 
-const VERSION = 3;
+const VERSION = 4;
 const WHOLE = 0x8000, MAX_FILE = 0x7FE0, MAGIC = 0xC77667, FORMAT = 301;
 const HEADER = 0xC77668, TILES = 0xC77669, ENTRY = 0xC7766B, OBJECT = 0xC7766C, ACTION = 0xC7766D, OBJECTIVE = 0xC7766E,
   GROUP = 0xC7766F, USERS = 0xC77670, SCORE = 0xC77671, COLOURS = 0xC77672, TEXTS = 0xC77673, LIGHTS = 0xC77674,
@@ -43,7 +43,7 @@ const SHAPES = [
    items, and this how many links between them. BELOW: shapes with a way down, which bring nothing unless it is open (OPEN in the tile's
    bits). STAIRS bring 1, 4 or 5 nodes, by those bits, and none for items. The game uses the numbers of nodes in the file unchecked. */
 const LINKS = [1,0,1,6,5,8,0,16,0,0,2,19,19,32,0,1,20,0,2,7,22,18,13,22,28,12,13,2,10,12,0,21,21,19,6,0,0,0,0,26,0,32,28,8,10];
-const BELOW = new Set([6, 13, 16, 17, 24, 39, 40, 41, 42]), STAIRS = new Set([5, 43]), OPEN = 0x9000000;
+const BELOW = new Set([6, 13, 16, 17, 24, 39, 40]), STAIRS = new Set([5, 43]), OPEN = 0x9000000;
 const MAX_NODES = 2400, MAX_LINKS = 4400, TILE_LINKS = 32, TILE_NODES = 32;
 const MAX_TILES = 200, MAX_COST = [2400, 1024, 4400], MAX_THINGS = 50;
 

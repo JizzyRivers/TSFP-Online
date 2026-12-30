@@ -43,7 +43,7 @@ static const U8 online_shapeLinks[45] = {
     1, 0, 1, 6, 5, 8, 0, 16, 0, 0, 2, 19, 19, 32, 0, 1, 20, 0, 2, 7, 22, 18, 13, 22, 28, 12, 13, 2, 10, 12, 0, 21,
     21, 19, 6, 0, 0, 0, 0, 26, 0, 32, 28, 8, 10
 };
-#define ONLINE_BELOW(type) ((type) == 6 || (type) == 13 || (type) == 16 || (type) == 17 || (type) == 24 || (type) >= 39 && (type) <= 42)
+#define ONLINE_BELOW(type) ((type) == 6 || (type) == 13 || (type) == 16 || (type) == 17 || (type) == 24 || (type) == 39 || (type) == 40)
 #define ONLINE_STAIRS(type) ((type) == 5 || (type) == 43)
 #define ONLINE_OPEN 0x9000000
 #define ONLINE_WAY(v) ((v) >= 1001 && (v) <= 1000 + nodes)      /* a path node that there is */
