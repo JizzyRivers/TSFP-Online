@@ -8,6 +8,7 @@
 #include "online_link.h"
 #include "online_maps.h"
 #include "online_friends.h"
+#include "online_faces.h"
 
 #define GAME "timesplitters"                    /* the store's name for it */
 #define WHITE  0x7F7F7F7F
@@ -26,6 +27,7 @@ extern void (*dword_7EB2E4)(void);              /* something else draws the whol
 char online_friendsMet[SOCIAL_NAME] = "", online_friendsWant[SOCIAL_NAME] = "";
 static char online_friendsVersion[12] = "";
 static OnlineNews online_friendsNews = { "" };
+static char online_friendsNewsWho[SOCIAL_NAME] = "";                /* whose news it is, or empty */
 static int online_friendsSlow = 0;
 static struct { int seed, round; } online_friendsTold = { 0, 0 };       /* the level that the store has heard of */
 
@@ -39,8 +41,10 @@ void online_friendsStart(void)
         return;
     online_mapsLinkText(text);
     sprintf(online_friendsVersion, "%08x", online_build);
-    if (online_store_start(GAME, online_friendsVersion, online_mapsStore.name, online_mapsStore.address, (unsigned short)online_mapsStore.port, text))
+    if (online_store_start(GAME, online_friendsVersion, online_mapsStore.name, online_mapsStore.address, (unsigned short)online_mapsStore.port, text)) {
         online_social_messages(&online_store);
+        online_facesStart();
+    }
     memset(text, 0, sizeof(text));
 }
 
@@ -152,6 +156,7 @@ void online_friendsSay(char *head, char *text, int bad)
     strncpy(online_friendsNews.text, text, sizeof(online_friendsNews.text) - 1);
     online_friendsNews.bad = bad;
     online_friendsNews.cut = 0;
+    online_friendsNewsWho[0] = 0;
     online_friendsNews.on = 1;
     online_friendsNews.since = online_GetTickCount();
 }
@@ -216,6 +221,8 @@ static void hear(void)
                 online_friendsMet[0] = 0;
             break;
         }
+        if (online_friendsNews.on && (event.type == SOCIAL_EVENT_NOTE || event.type == SOCIAL_EVENT_CALL || event.type == SOCIAL_EVENT_ASKED || event.type == SOCIAL_EVENT_DONE))
+            strncpy(online_friendsNewsWho, event.name, sizeof(online_friendsNewsWho) - 1);
     }
 }
 
@@ -231,7 +238,7 @@ static void fit(char *text, float width)
 
 static void draw(void)
 {
-    float w, x, y, gap, high, width[2];
+    float w, x, y, gap, high, face, width[2];
     int style, filter, blend, align;
 
     if (!online_friendsNews.on || online_listShown() || dword_7EB2E4)
@@ -251,9 +258,16 @@ static void draw(void)
     width[1] = textWidth(online_friendsNews.text);
     w = (width[0] > width[1] ? width[0] : width[1]) + gap * 2.0f;
     high = flt_7E7264;
+    face = online_friendsNewsWho[0] && online_facePictured(online_friendsNewsWho) ? high * 2.4f : 0.0f;
+    if (face > 0.0f)
+        w += face + gap * 0.5f;
     x = (dword_4E8CF0 - w) * 0.5f;
     y = dword_4E8CF4 * 0.08f;
     sub_1EFB0((int)x, (int)y, (int)(x + w), (int)(y + high * 3.0f), 90);
+    if (face > 0.0f) {
+        online_faceDraw(online_friendsNewsWho, x + high * 0.3f, y + high * 0.3f, face, 0x7F);
+        x += face + gap * 0.5f;
+    }
     sub_42130(x + gap, y + high * 0.5f, online_friendsNews.head, online_friendsNews.bad ? RED : YELLOW, 0x0000005F);
     sub_42130(x + gap, y + high * 1.5f, online_friendsNews.text, WHITE, 0x0000005F);
     dword_7E7260 = align;

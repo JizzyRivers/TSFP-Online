@@ -9,6 +9,8 @@
 #include "text.h"
 #include "online_maps.h"
 #include "online_friends.h"
+#include "online_faces.h"
+#include "draw.h"
 
 #define ROOT dword_7613E4
 #define JOIN 100                                /* ids of the invites */
@@ -283,9 +285,13 @@ static void dropChosen(Menu *menu)
 
 static void noteChosen(Menu *menu)
 {
+    int i = 0;
+
     click();
     online_friendsLines[FRIENDS_NOTES] = 0;     /* it leaves the list */
-    online_friendsNote = online_friendsNotes[menu->item];
+    while (i < menu->item && strcmp(online_friendsNotes[i].from, online_friendsNotes[menu->item].from))
+        i++;
+    online_friendsNote = online_friendsNotes[i];        /* the oldest of theirs first: what is before a read one counts as read */
     setWho(online_friendsNote.from);
     online_social_read(&online_store, &online_friendsNote);
     go(FRIENDS_NOTE);
@@ -474,13 +480,49 @@ static void beginList(Menu *menu, char *title)
     sub_71BE0(1, 2.0f, 4.0f);
 }
 
-static void addSmall(char *text, int id, void *callback, char *help)
+typedef struct ItemPlace { Rect all, inside; } ItemPlace;       /* as in the game's menu.c */
+
+/* a line of a list with a face: picture, name in its colour, and behind it what they do */
+static void drawLine(Menu *menu, MenuItem *item, ItemPlace *place)
 {
-    MenuItem *item = sub_79D60(text, id, 0x4000, 4.8f, callback, 0);
+    float high = place->all.y1 - place->all.y0, size = high - 4.0f, x = place->all.x0 + 8.0f, y;
+    int colour, shadow, align = dword_7E7260;
+
+    if (item->id < 0 || item->id >= SOCIAL_FRIENDS)
+        return;
+    sub_75F60(menu, item, &colour, &shadow);
+    textSetFont(item->font);
+    online_faceDraw(online_friendsLine[item->id].name, x, place->all.y0 + 2.0f, size, colour & 0x7F);
+    sub_19D70(1);
+    sub_19650(0);
+    dword_7E7260 = 0;
+    y = place->all.y0 + (high - flt_7E7264) * 0.5f;
+    x += size + 8.0f;
+    sub_42130(x, y, online_friendsLine[item->id].shown, online_faceColour(online_friendsLine[item->id].name, colour), shadow);
+    if (online_friendsLine[item->id].row[0])
+        sub_42130(x + textWidth(online_friendsLine[item->id].shown), y, online_friendsLine[item->id].row, colour, shadow);
+    dword_7E7260 = align;
+}
+
+/* row: what is written behind the name */
+static void addFace(int id, void *callback, char *help)
+{
+    MenuItem *item = sub_79D60(" ", id, 0x4000, 4.8f, callback, drawLine);
 
     item->font = 21;
     sub_71730(item, (int)help);
 }
+
+/* above what is about one friend: the one of online_friendsWho */
+static void drawBig(Menu *menu, MenuItem *item, ItemPlace *place)
+{
+    float size = place->all.y1 - place->all.y0 - 6.0f;
+
+    textSetFont(item->font);
+    online_faceDraw(online_friendsWho, (place->all.x0 + place->all.x1 - size) * 0.5f, place->all.y0 + 6.0f, size, (int)(menu->alpha * 127.0f) & 0x7F);
+}
+
+static void addBig(void) { sub_793E0(0, 14.5f, drawBig); }
 
 static void endList(Menu *menu, int line, int count)
 {
@@ -509,12 +551,12 @@ static void fillList(Menu *menu)
         setLine(i, online_store.friends[i].name);
         doing(online_friendsLine[i].help, &online_store.friends[i]);
         if (online_store.friends[i].online == SOCIAL_AWAY)
-            strcpy(online_friendsLine[i].row, online_friendsLine[i].shown);
+            online_friendsLine[i].row[0] = 0;
         else
-            sprintf(online_friendsLine[i].row, "%s - %.70s", online_friendsLine[i].shown, online_friendsLine[i].help);
+            sprintf(online_friendsLine[i].row, " - %.70s", online_friendsLine[i].help);
         if (!strcmp(online_friendsLine[i].name, online_friendsWho))
             line = i;                           /* the order changes when somebody comes or goes */
-        addSmall(online_friendsLine[i].row, i, friendChosen, online_friendsLine[i].help);
+        addFace(i, friendChosen, online_friendsLine[i].help);
     }
     endList(menu, line, online_store.count);
 }
@@ -522,13 +564,22 @@ static void fillList(Menu *menu)
 static void fillOne(Menu *menu)
 {
     social_friend *who = online_friendsFind(online_friendsWho);
+    const social_look *look;
 
     if (!who) {
         message(menu, online_friendsWhoShown, "Is not one of your friends any more.");
         return;
     }
     begin(menu, online_friendsWhoShown);
+    addBig();
     doing(online_friendsText, who);
+    look = online_social_look_of(&online_store, who->name);
+    if (look && look->title[0]) {
+        char *end = online_friendsText + strlen(online_friendsText);
+
+        *end++ = '\n';
+        online_textRead(end, 40, look->title);
+    }
     addBlock(online_friendsText);
     if (who->online == SOCIAL_HERE && who->state != SOCIAL_PLAYING && online_session.state != ONLINE_CONNECTED)
         addLine("Invite", ONE_INVITE, oneChosen, "Opens a room for co-op and sends its code");
@@ -547,16 +598,17 @@ static void fillNotes(Menu *menu)
         return;
     }
     beginList(menu, "Messages");
-    for (i = 0; i < count; i++) {               /* the newest one first */
+    for (i = 0; i < count; i++) {               /* the oldest one first */
         social_note *note = &online_friendsNotes[i];
 
-        *note = online_store.note[count - 1 - i];
+        *note = online_store.note[i];
         setLine(i, note->from);
         if (note->seconds)
             sprintf(online_friendsLine[i].help, "Voice message, %d seconds", note->seconds);
         else
             online_textRead(online_friendsLine[i].help, sizeof(online_friendsLine[i].help), note->text);
-        addSmall(online_friendsLine[i].shown, i, noteChosen, online_friendsLine[i].help);
+        online_friendsLine[i].row[0] = 0;
+        addFace(i, noteChosen, online_friendsLine[i].help);
     }
     endList(menu, online_friendsLines[FRIENDS_NOTES], count);
 }
@@ -606,6 +658,7 @@ static void fillFriends(Menu *menu)
         break;
     case FRIENDS_NOTE:
         begin(menu, online_friendsWhoShown);
+        addBig();
         if (online_friendsNote.seconds)
             sprintf(online_friendsText, "A voice message of %d seconds.\n\nIt plays on xboxhomebrew.store/players", online_friendsNote.seconds);
         else
@@ -630,7 +683,8 @@ static void fillFriends(Menu *menu)
         beginList(menu, "Friend requests");
         for (i = 0; i < online_store.asked; i++) {
             setLine(i, online_store.asks[i]);
-            addSmall(online_friendsLine[i].shown, i, askChosen, "Wants to be your friend");
+            online_friendsLine[i].row[0] = 0;
+            addFace(i, askChosen, "Wants to be your friend");
         }
         endList(menu, 0, online_store.asked);
         break;
