@@ -283,9 +283,13 @@ static void dropChosen(Menu *menu)
 
 static void noteChosen(Menu *menu)
 {
+    int i = 0;
+
     click();
     online_friendsLines[FRIENDS_NOTES] = 0;     /* it leaves the list */
-    online_friendsNote = online_friendsNotes[menu->item];
+    while (i < menu->item && strcmp(online_friendsNotes[i].from, online_friendsNotes[menu->item].from))
+        i++;
+    online_friendsNote = online_friendsNotes[i];        /* the oldest of theirs first: what is before a read one counts as read */
     setWho(online_friendsNote.from);
     online_social_read(&online_store, &online_friendsNote);
     go(FRIENDS_NOTE);
@@ -547,10 +551,10 @@ static void fillNotes(Menu *menu)
         return;
     }
     beginList(menu, "Messages");
-    for (i = 0; i < count; i++) {               /* the newest one first */
+    for (i = 0; i < count; i++) {               /* the oldest one first */
         social_note *note = &online_friendsNotes[i];
 
-        *note = online_store.note[count - 1 - i];
+        *note = online_store.note[i];
         setLine(i, note->from);
         if (note->seconds)
             sprintf(online_friendsLine[i].help, "Voice message, %d seconds", note->seconds);
