@@ -78,7 +78,7 @@ void online_viewPassesOver(void)
     hide(0);
 }
 
-void online_scoreDraw(void), online_friendsFrame(void), online_updateFrame(void);
+void online_scoreDraw(void), online_friendsFrame(void), online_updateFrame(void), online_bladeDraw(void);
 
 void online_viewEnd(void)
 {
@@ -87,6 +87,7 @@ void online_viewEnd(void)
         online_viewAfter();
     online_updateFrame();
     online_friendsFrame();
+    online_bladeDraw();
     if (!online_view.drawing)
         return;
     online_view.drawing = 0;

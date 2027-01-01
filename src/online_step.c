@@ -25,7 +25,7 @@ extern int g_memLevelFree, online_memoryFree;
 void randSeed(unsigned int seed), sub_65470(void);
 void online_cleanStack(void);
 void online_soundReset(int on), online_soundTick(int ticks);
-void online_scorePad(Pad *pad, int index), online_scoreTest(int round, int update);
+void online_scorePad(Pad *pad, int index), online_scoreTest(int round, int update), online_bladePad(Pad *pad);
 
 /* for tools/drive.py: the first 44 bytes are laid out as in online_replay.c */
 struct {
@@ -386,6 +386,7 @@ void online_padRead(Pad *pad, int index)
     if (index == 0 && !online_on)
         online_sessionPoll();
     if (!online_on) {
+        online_bladePad(pad);
         online_scorePad(pad, index);
         return;
     }

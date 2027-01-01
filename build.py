@@ -3,6 +3,7 @@
 usage: python build.py NAME [--iso[=DISC]] [--check-only] [--console]
   NAME    a build of builds.json; out/NAME/default.xbe is written
   --console   for the hard disk of a console: own title ID, so that it has its own saves
+  --as=1  it takes itself for build 1, to try the way to a newer one
   --iso   also put it on a test disc, out/test.iso or out/DISC.iso (a copy; your disc image is only read)
 
 The original code and data stay at their addresses. Our code goes into a new section behind them, and each original function that
@@ -308,6 +309,8 @@ def write_iso(xbe, disc):
     return iso
 
 def main():
+    for a in sys.argv:
+        if a.startswith("--as="): FLAGS.append('/DONLINE_BUILD="%d"' % int(a[5:]))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; builds = json.load(open(os.path.join(HERE, "builds.json")))
     for b in list(builds.values()):             # "like": another build, with flags for some of our files and with more of them
         if "like" in b: b.update({k: v + b.get("take", []) if k == "take" else v for k, v in builds[b["like"]].items() if k != "ours"}); b["ours"] = [{"file": f, "flags": b["flags"][f]} if type(f) is str and f in b["flags"] else f for f in builds[b["like"]]["ours"]] + b["more"]

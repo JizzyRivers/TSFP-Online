@@ -23,8 +23,9 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 - hold **back** while playin to see whos on, who theyre playin as n the ping
 - kills, headshots n score for both of u after every level, online n split screen. 100 a kill, 50 more if it was a headshot. restart from a checkpoint n u lose what u got after it. waits for **a** from both, 30 seconds max. xemu to xemu so far, the real xbox test is next
 - level 2 up to n thru the castle gate, on a real xbox w an xemu. that cutscene used to knock the two games apart, now both wait for each others disc
-- friends in the game: see whos on, invite em, they join w no code. messages too, typed or one of the quick ones. story > friends, u gotta link ur xbox in [proteus](https://github.com/JizzyRivers/proteus) first
-- it says when a newer build is out. story > update, n proteus gets it, puts it in n starts the game again. xemu only so far
+- friends in the game: see whos on, invite em, they join w no code. messages too, typed or one of the quick ones. story > friends, u gotta link ur xbox in [nomad](https://github.com/JizzyRivers/proteus) first
+- it says when a newer build is out: a blade slides in, hit update now n nomad gets it, puts it in n starts the game again. its under story > update too. xemu only so far
+- build 14 shows ur friends avatars, frames n name colors. that part ran on a real xbox
 - share mapmaker maps right from the game: browse, search, download, upload, vote. theres over 100 community maps on there. uploaded one from a real xbox, pulled it back down n played it
 - if one console chokes on an explosion both take bigger steps, so the game stays full speed insteada goin slow motion
 
@@ -41,7 +42,7 @@ none of this happens without [nrgst183](https://github.com/nrgst183) n the [time
 
 ## just wanna play
 
-get [proteus](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patch from [releases](https://github.com/JizzyRivers/timesplitters-dx/releases). it builds the dx version from ur own copy, us retail, unpacked or a `.cci` / `.iso`. no pc stuff needed, the rest down here is for buildin it urself
+get [nomad](https://github.com/JizzyRivers/proteus) on ur xbox n grab the patch from [releases](https://github.com/JizzyRivers/timesplitters-dx/releases). it builds the dx version from ur own copy, us retail, unpacked or a `.cci` / `.iso`. no pc stuff needed, the rest down here is for buildin it urself
 
 ## u need
 
@@ -89,7 +90,7 @@ mapmaker > online maps. grab what other people made, it lands in ur normal mapma
 - the maps live on xboxhomebrew.store, u need a network cable n thats it, no account needed
 - every map gets checked on the server n again on ur console before the game touches it, cuz the game believes anything a map file tells it
 - maps u made with the regular disc game show up for upload too. it only reads em
-- ur profile name goes on the map. got an account? link ur xbox in [proteus](https://github.com/JizzyRivers/proteus) (white button) n the maps u send go under that insteada
+- ur profile name goes on the map. got an account? link ur xbox in [nomad](https://github.com/JizzyRivers/proteus) (white button) n the maps u send go under that insteada
 - sent some before u linked? send the same one again from the same xbox, it keeps its code n moves to ur account
 - takin one back down works from the console that sent it
 

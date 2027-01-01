@@ -1,17 +1,17 @@
-/* "build 13 is out". Asked once, in the menus. The game cannot get it by itself: the store's list is no proof, and with somebody's patches in it the xbe has to be made anew from the
-   player's own one. Proteus does all that already, so the console restarts into it, with a note of what to do and what to start after it */
+/* "build 14 is out": a blade slides in from the right, once, in the menus. The game cannot get it by itself: the store's list is no proof, and with somebody's patches in it the xbe has to be made anew from the
+   player's own one. Nomad (it was called Proteus) does all that already, so the console restarts into it, with a note of what to do and what to start after it */
 #include <stdio.h>
 #include <string.h>
 #include "game.h"
 #include "sound.h"
-#include "frontvars.h"
-#include "menucalls.h"
+#include "text.h"
+#include "draw.h"
+#include "../b/pad.h"
 #include "online_latest.h"
 #include "online_maps.h"
 #include "online_friends.h"
 #include "online_update.h"
 
-#define ROOT dword_7613E4
 #define WHERE "E:\\XboxHomebrew\\proteus.txt"    /* Proteus writes there where it is */
 
 typedef struct KernelName { unsigned short length, room; char *text; } KernelName;
@@ -29,16 +29,14 @@ extern long (__stdcall *online_kernel_187)(void *handle);                       
 extern long (__stdcall *online_kernel_202)(void **handle, unsigned long access, ObjectAttributes *what, unsigned long *status, unsigned long share, unsigned long options);  /* NtOpenFile */
 extern KernelName *online_kernel_326;                                                   /* XeImageFileName */
 extern void *g_net;
+extern Pad g_pads[4];
 unsigned long __stdcall online_GetTickCount(void);
-void sub_71730(void *item, int help);
 int  online_mapsText(char *file, char *text, int room);
 
-static void fillUpdate(Menu *menu);
-MenuDef online_updatePage[1] = { { fillUpdate, 0, 0, 0 } };
 char online_updateNew[16] = "";
 int online_updateAsked = 0;              /* 1 it is asking, 2 it has an answer or gave up */
 static unsigned long online_updateSince = 0;
-static char online_updateTitle[48] = "", online_updateWhere[256] = "";
+static char online_updateWhere[256] = "";
 
 /* ---- is there one? ---- */
 
@@ -67,8 +65,12 @@ void online_updateFrame(void)
         return;
     online_updateAsked = 2;
     if (state == LATEST_DONE && online_latestFind(ONLINE_GAME, ONLINE_BUILD, online_updateNew)) {
-        sprintf(text, "Build %s is out", online_updateNew);
-        online_friendsSay(text, "Go to Story, Update", 0);
+        if (online_updateReady())
+            online_updateOpen();
+        else {                                  /* nothing to press, so no blade */
+            sprintf(text, "Build %s is out", online_updateNew);
+            online_friendsSay(text, "It comes with Nomad, on xboxhomebrew.store", 0);
+        }
     }
 }
 
@@ -152,7 +154,28 @@ static void toProteus(void)
     online_kernel_49(2);                        /* a quick restart */
 }
 
-/* ---- the page ---- */
+/* ---- the blade. Its places are for a picture of 640 x 480 ---- */
+
+enum { AWAY, SHOWN, LEAVING };
+#define BLADE_X 314                             /* where its edge is furthest to the left */
+#define BEND 26                                 /* and how far it goes back at the top and the bottom */
+#define SPINE 20
+#define COMES 320                               /* milliseconds */
+#define GOES 200
+#define THUMB 500                               /* it can come up right under somebody's thumb: the buttons count a moment later */
+#define TEXT_X 384
+#define TEXT_W 200
+#define WHITE 0x7F7F7F00                        /* red, green, blue, each up to 7F; then how much of it */
+#define SOFT  0x64727F00
+#define BLUE  0x365C7F00
+#define BUTTON_A     0x80
+#define BUTTON_B     0x20
+#define BUTTON_START 0x200
+#define BUTTON_UP    0x4
+#define BUTTON_DOWN  0x8
+
+static int online_blade = AWAY, online_bladeLater = 0, online_bladeQuiet = 0, online_bladeHeld[4] = { 0, 0, 0, 0 }, online_bladeOut = 0;
+static unsigned long online_bladeSince = 0;
 
 static void click(void)
 {
@@ -163,31 +186,166 @@ static void click(void)
     sub_45820(&request);
 }
 
-static void now(Menu *menu) { click(); toProteus(); }
-static void later(Menu *menu) { click(); sub_7A7A0(menu); }
-static int back(Menu *menu) { sub_7A7A0(menu); return 0; }
-
-static void fillUpdate(Menu *menu)
+static void move(int to)
 {
-    int ready = online_updateReady();
-
-    sprintf(online_updateTitle, "Build %s is out", online_updateNew);
-    sub_75B70(0xA000, online_updateTitle, 65.0f, 0, back);
-    menu->unk218 = 9;
-    sub_71B10(1, 2.0f, 1, 1);
-    sub_71C50(0x32200);
-    if (ready) {
-        sub_79D60("Get it now", 0, 0, 0.0f, now, 0);
-        sub_71730(sub_71630(), (int)"Proteus gets it, puts it in and starts the game again. It takes a minute or two");
-        sub_79D60("Later", 1, 0, 0.0f, later, 0);
-        sub_71730(sub_71630(), (int)"To play online, both consoles need the same build");
-    } else {
-        sub_79D60("OK", 1, 0, 0.0f, later, 0);
-        sub_71730(sub_71630(), (int)"It comes with Proteus, which is not on this console: get it on xboxhomebrew.store");
-    }
-    sub_771D0(dword_7BB1E8);
-    sub_75E70();
+    online_blade = to;
+    online_bladeSince = online_GetTickCount();
 }
 
-void online_updateOpen(void) { click(); sub_79B70(ROOT, online_updatePage); }
+void online_updateOpen(void)
+{
+    if (!online_updateNew[0] || online_blade == SHOWN)
+        return;
+    online_bladeLater = 0;
+    online_updateReady();
+    click();
+    move(SHOWN);
+}
+
+static void press(int buttons)
+{
+    int ready = online_updateWhere[0] != 0;
+
+    if (online_GetTickCount() - online_bladeSince < THUMB)
+        return;
+    if ((buttons & BUTTON_B) || ((buttons & (BUTTON_A | BUTTON_START)) && (online_bladeLater || !ready))) {
+        click();
+        move(LEAVING);
+    } else if (buttons & (BUTTON_A | BUTTON_START)) {
+        click();
+        toProteus();
+    } else if ((buttons & (BUTTON_UP | BUTTON_DOWN)) && ready)
+        online_bladeLater = (buttons & BUTTON_DOWN) != 0;
+}
+
+/* while it is there the menus see controllers that nobody touches, and then until every button is up */
+void online_bladePad(Pad *pad)
+{
+    int i = pad - g_pads, now = pad->unk0C, before;
+
+    if (online_blade == SHOWN) {
+        online_bladeQuiet = 15;
+        if (pad->present && pad->axis[2] > 200)
+            now |= BUTTON_UP;
+        else if (pad->present && pad->axis[2] < 56)
+            now |= BUTTON_DOWN;
+        before = online_bladeHeld[i];
+        online_bladeHeld[i] = now;
+        if (now & ~before)
+            press(now & ~before);
+    } else {
+        online_bladeHeld[i] = -1;               /* what is down when it opens was not for it */
+        if (!(online_bladeQuiet & 1 << i))
+            return;
+        if (!now)
+            online_bladeQuiet &= ~(1 << i);
+    }
+    pad->unk0C = pad->buttons = pad->buttonsPressed = 0;
+    for (i = 0; i < 7; i++)
+        pad->axis[i] = 128;
+}
+
+/* how far back the edge is in this line: most at the top and the bottom */
+static int bend(int y)
+{
+    int d = y - 240;
+
+    return BEND * d * d / (240 * 240);
+}
+
+static int across(int x) { return (int)(x * dword_4E8CF0 / 640); }
+static int down(int y) { return (int)(y * dword_4E8CF4 / 480); }
+static void box(int x, int y, int w, int h, unsigned int colour) { sub_1EFB0(across(x + online_bladeOut), down(y), across(x + w + online_bladeOut), down(y + h), colour); }
+
+static void say(int y, char *text, unsigned int colour) { sub_42130((float)across(TEXT_X + online_bladeOut), (float)down(y), text, colour | 0x7F, 0x0000005F); }
+
+/* in as many lines as it takes */
+static void lines(int y, char *text, unsigned int colour)
+{
+    char line[80];
+    int n, k;
+
+    for (; *text; text += n + (text[n] == ' ')) {
+        for (n = k = 0; ; k++)
+            if (!text[k] || text[k] == ' ') {
+                memcpy(line, text, k);
+                line[k] = 0;
+                if (n && textWidth(line) > across(TEXT_W))
+                    break;
+                n = k;
+                if (!text[k])
+                    break;
+            }
+        memcpy(line, text, n);
+        line[n] = 0;
+        say(y, line, colour);
+        y += 22;
+    }
+}
+
+void online_bladeDraw(void)
+{
+    char text[48];
+    int i, n, x, y, passed = (int)(online_GetTickCount() - online_bladeSince), gone, style, filter, blend, align;       /* gone: 0 all there, 1000 away */
+
+    if (online_blade == AWAY)
+        return;
+    if (dword_79094C != 101 || g_net || (online_blade == LEAVING && passed >= GOES)) {
+        online_blade = AWAY;
+        return;
+    }
+    if (online_blade == SHOWN)
+        gone = passed < COMES ? 1000 - 1000 * passed / COMES : 0;
+    else
+        gone = 1000 * passed / GOES;
+    gone = gone * gone / 1000;                  /* fast at first, then it settles */
+    online_bladeOut = 0;
+    style = textSetFont(22);
+    filter = sub_19D70(1);
+    blend = sub_19650(0);
+    align = dword_7E7260;
+    dword_7E7260 = 0;
+    box(0, 0, 640, 480, 0x38 * (1000 - gone) / 1000);
+    online_bladeOut = (640 - BLADE_X) * gone / 1000;
+    for (y = 0; y < 480; y += n) {
+        for (n = 1; y + n < 480 && bend(y + n) == bend(y) && n < 40; n++)
+            ;
+        x = BLADE_X + bend(y);
+        i = 20 - (y < 240 ? 240 - y : y - 240) / 12;            /* brighter in the middle */
+        box(x - 6, y, 6, n, 0x28);
+        box(x, y, 2, n, SOFT | 0x7F);
+        box(x + 2, y, SPINE, n, (12 + i / 2) << 24 | (42 + i) << 16 | (75 + i * 2) << 8 | 0x7F);
+        box(x + 2 + SPINE, y, 1, n, BLUE | 0x7F);
+        box(x + 3 + SPINE, y, 640 - x - 3 - SPINE, n, 3 << 24 | (7 + i / 4) << 16 | (15 + i / 2) << 8 | 0x7F);
+    }
+    x = BLADE_X + 5;                            /* an arrow down, on the spine */
+    for (i = 0; i < 7; i++)
+        box(x + 1 + i, 240 + i, 14 - 2 * i, 1, WHITE | 0x7F);
+    box(x + 6, 230, 4, 10, WHITE | 0x7F);
+    say(98, "TIMESPLITTERS DX", BLUE);
+    sprintf(text, "Build %s is out", online_updateNew);
+    say(124, text, WHITE);
+    box(TEXT_X, 152, TEXT_W, 1, BLUE | 0x7F);
+    say(162, "You have build " ONLINE_BUILD ".", SOFT);
+    if (online_updateWhere[0]) {
+        lines(188, "Nomad gets it, then the game starts again. Your saves stay.", SOFT);
+        for (i = 0; i < 2; i++) {
+            y = 290 + i * 36;
+            if (i == online_bladeLater) {
+                box(TEXT_X - 8, y, TEXT_W + 8, 30, 0x0E355C7F);
+                box(TEXT_X - 8, y, 3, 30, SOFT | 0x7F);
+            }
+            say(y + 6, i ? "Later" : "Update now", i == online_bladeLater ? WHITE : SOFT);
+        }
+        say(410, "A  Select     B  Later", SOFT);
+    } else {
+        lines(190, "The new one comes with Nomad, which is not on this Xbox. Get it on xboxhomebrew.store", SOFT);
+        say(410, "B  Close", SOFT);
+    }
+    dword_7E7260 = align;
+    sub_19650(blend);
+    sub_19D70(filter);
+    textSetFont(style);
+}
+
 void online_updateLabel(char *out) { sprintf(out, "Update to build %s", online_updateNew); }

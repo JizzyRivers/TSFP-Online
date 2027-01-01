@@ -431,8 +431,8 @@ static void fillStart(Menu *menu)
 
     if (online_store.state != SOCIAL_ON || isLost()) {
         message(menu, "Friends", isLost() ? "xboxhomebrew.store does not answer.\n\nThis Xbox goes on trying by itself." :
-            online_store.state == SOCIAL_NOT_LINKED ? "This Xbox is not linked to an account yet.\n\nLink it with Proteus, then the friends you have on xboxhomebrew.store are here too." :
-            online_store.state == SOCIAL_REFUSED ? "The store does not know this Xbox any more.\n\nLink it again with Proteus." :
+            online_store.state == SOCIAL_NOT_LINKED ? "This Xbox is not linked to an account yet.\n\nLink it with Nomad, then the friends you have on xboxhomebrew.store are here too." :
+            online_store.state == SOCIAL_REFUSED ? "The store does not know this Xbox any more.\n\nLink it again with Nomad." :
             online_store_running() ? "Connecting..." : "The network could not be started. Is the cable connected?");
         return;
     }

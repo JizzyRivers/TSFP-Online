@@ -638,7 +638,7 @@ static void refused(void)
             forget(online_maps.code);
         sprintf(online_maps.text, "There is no map with the code %s.", online_maps.code);
     } else if (!strcmp(word, "account"))
-        strcpy(online_maps.text, "This Xbox is no longer linked to its account on xboxhomebrew.store. Link it again in Proteus.");
+        strcpy(online_maps.text, "This Xbox is no longer linked to its account on xboxhomebrew.store. Link it again in Nomad.");
     else if (!strcmp(word, "slow"))
         strcpy(online_maps.text, "That was too often. Try again later.");
     else
